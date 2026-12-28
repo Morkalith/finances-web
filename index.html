@@ -10,14 +10,16 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.4 Figtree,Roboto,system-ui,sans-serif;font-variant-numeric:tabular-nums;overscroll-behavior-y:none}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.4 Figtree,Roboto,system-ui,sans-serif;font-variant-numeric:tabular-nums}
 h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
 button,input{font:inherit;color:inherit}
 button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
 button:disabled{opacity:.5}
 :focus{outline:0}:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
-main{max-width:520px;margin:auto;padding:calc(12px + env(safe-area-inset-top,0px)) 16px calc(var(--barra) + 32px + var(--abajo))}
+/* Solo se desplaza el contenido: el menú queda quieto */
+main{height:100%;overflow-y:auto;overscroll-behavior:none;max-width:520px;margin:auto;padding:calc(12px + env(safe-area-inset-top,0px)) 16px calc(var(--barra) + 32px + var(--abajo))}
 
 /* Mes */
 .mes{display:flex;align-items:center;justify-content:space-between}
@@ -112,7 +114,7 @@ nav .mas{color:var(--ink);font-weight:600}
 nav .mas span{display:grid;place-items:center;width:52px;height:32px;border-radius:16px;background:var(--marca);transition:transform .12s ease-out}
 
 /* Registrar */
-dialog{border:0;padding:0;color:inherit;background:var(--card);width:100%;max-width:520px;max-height:calc(100dvh - 24px);margin:auto auto 0;border-radius:24px 24px 0 0;overflow:auto;overscroll-behavior:contain}
+dialog{border:0;padding:0;color:inherit;background:var(--card);width:100%;max-width:520px;max-height:calc(100dvh - 24px);margin:auto auto 0;border-radius:24px 24px 0 0;overflow:auto;overscroll-behavior:none}
 dialog[open]{animation:sube .26s cubic-bezier(.2,.8,.2,1)}
 dialog::backdrop{background:#1a223080;animation:ve .2s}
 @keyframes sube{from{transform:translateY(100%)}}@keyframes ve{from{opacity:0}}
@@ -394,12 +396,21 @@ function pinta(){
   const b=el("button","dato",...x.childNodes);b.type="button";b.querySelector("div>span:last-child").append(icono("sig"));b.onclick=()=>abrirInv(v);return b}));
  graficos()}
 
+const arriba=()=>{document.querySelector("main").scrollTop=0};
+// En los extremos no se arrastra nada: evita que Android estire toda la pantalla
+let tx=0,ty=0;
+document.addEventListener("touchstart",e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+document.addEventListener("touchmove",e=>{
+ if(e.touches.length>1||!e.cancelable)return;
+ const c=e.target.closest("dialog,main"),dx=e.touches[0].clientX-tx,dy=e.touches[0].clientY-ty;
+ if(Math.abs(dy)<=Math.abs(dx))return;
+ if(!c||(dy>0?c.scrollTop<=0:c.scrollTop+c.clientHeight>=c.scrollHeight-1))e.preventDefault()},{passive:false});
 function ir(t){
  document.querySelectorAll("section").forEach(s=>s.hidden=s.id!=="t-"+t);
  document.querySelectorAll("nav [data-t]").forEach(b=>b.dataset.t===t?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
  $("barraMes").hidden=t==="inver";
  pestana=t;graficos();
- scrollTo(0,0)}
+ arriba()}
 document.querySelectorAll("nav [data-t]").forEach(b=>b.onclick=()=>ir(b.dataset.t));
 $("todos").onclick=()=>ir("movs");
 const mover=n=>{const d=fechaDe($("mes").value);d.setMonth(d.getMonth()+n);$("mes").value=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");pinta()};
@@ -407,7 +418,7 @@ $("antes").onclick=()=>mover(-1);$("despues").onclick=()=>mover(1);
 
 // Selector de mes
 let anio=0;
-const elegirMes=m=>{$("mes").value=m;pinta();$("hojaMes").close();scrollTo(0,0)};
+const elegirMes=m=>{$("mes").value=m;pinta();$("hojaMes").close();arriba()};
 function meses(){
  $("anio").textContent=anio;
  $("meses").replaceChildren(...Array.from({length:12},(_,n)=>{
