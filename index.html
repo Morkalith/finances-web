@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="es"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Finances</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap">
+<meta name="claude:search" content="Aplicación para registrar ingresos, gastos e inversiones en pesos, mes a mes. Muestra lo disponible y el total invertido por destino.">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#eef3f1;--card:#fff;--ink:#14302a;--mut:#56706a;--acc:#0b6e55;--red:#a93a3a;--line:#cbdad5}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0f1c19;--card:#182a26;--ink:#e6f2ee;--mut:#9bb5ae;--acc:#4cc9a3;--red:#f08c8c;--line:#2d453f}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f1c19;--card:#182a26;--ink:#e6f2ee;--mut:#9bb5ae;--acc:#4cc9a3;--red:#f08c8c;--line:#2d453f}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px 'JetBrains Mono',monospace}
+.g{margin:8px 0;font-size:.85rem}.g i{display:block;height:12px;border-radius:4px;background:var(--acc);margin-top:3px}.g.r i{background:var(--red)}a{color:var(--acc);display:inline-block;padding:8px 16px 8px 0}
+main{max-width:480px;margin:auto;padding:16px}
+h1{font-size:1.1rem;margin:0}h2{font-size:1rem;margin:24px 0 8px}
+input,select,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:11px;width:100%}
+button{cursor:pointer}button:disabled{opacity:.5}
+.top{display:flex;gap:12px;align-items:center;justify-content:space-between}.top input{width:auto}
+#saldo{font-size:2.4rem;font-weight:700;margin:4px 0;font-variant-numeric:tabular-nums}
+p{margin:4px 0;color:var(--mut)}
+form{display:grid;gap:8px}
+#add{background:var(--acc);color:var(--bg);border:0;font-weight:700}
+ul{list-style:none;padding:0;margin:0}
+li{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}
+li button{width:auto;padding:6px 10px;font-size:.85rem}
+main{padding-bottom:90px}nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}nav button{border:0;border-radius:0;padding:16px 2px;font-size:.75rem;color:var(--mut)}nav button.on{color:var(--acc);font-weight:700}
+</style></head><body><main><div class="top"><h1>Finances</h1><input type="month" id="mes" aria-label="Mes"></div><p id="estado" role="status">Cargando…</p><section id="t-inicio">
+
+<p style="margin-top:20px">Disponible este mes</p><div id="saldo">$0</div>
+<p id="res"></p>
+<h2>Plan del mes</h2><div id="plan"></div>
+<h2>Gráfica del mes</h2><div id="gmes"></div>
+<h2>Gastos por categoría</h2><div id="gcat"></div>
+</section><section id="t-nuevo" hidden><h2>Nuevo movimiento</h2>
+<form id="f">
+<select id="tipo" aria-label="Tipo"><option value="ingreso">Ingreso</option><option value="gasto">Gasto</option><option value="inversion">Inversión</option></select>
+<select id="cat" aria-label="Categoría"></select>
+<input id="valor" inputmode="numeric" placeholder="Valor en pesos" aria-label="Valor en pesos" required>
+<input id="nota" placeholder="Nota (opcional)" aria-label="Nota" maxlength="60">
+<input type="date" id="fecha" aria-label="Fecha" required>
+<button id="add" disabled>Guardar</button>
+</form>
+
+</section><section id="t-inver" hidden><h2>Total invertido</h2><ul id="inv"></ul>
+<h2>Invertido por destino</h2><div id="ginv"></div>
+<h2>Precios en vivo</h2>
+<p>VOO</p><iframe title="VOO" src="https://s.tradingview.com/widgetembed/?symbol=AMEX%3AVOO&interval=D&theme=light&locale=es" style="width:100%;height:320px;border:0"></iframe>
+<p>Bitcoin</p><iframe title="Bitcoin" src="https://s.tradingview.com/widgetembed/?symbol=BITSTAMP%3ABTCUSD&interval=60&theme=light&locale=es" style="width:100%;height:320px;border:0"></iframe>
+</section><section id="t-movs" hidden><h2>Movimientos del mes</h2><ul id="lista"></ul>
+</section></main>
+<nav><button type="button" data-t="inicio" class=on>Inicio</button><button type="button" data-t="nuevo">Registrar</button><button type="button" data-t="inver">Inversión</button><button type="button" data-t="movs">Historial</button></nav>
+<script>document.querySelector("nav").onclick=e=>{const t=e.target.dataset.t;if(!t)return;document.querySelectorAll("section").forEach(s=>s.hidden=s.id!=="t-"+t);document.querySelectorAll("nav button").forEach(b=>b.className=b.dataset.t===t?"on":"");scrollTo(0,0)}</script>
+<script>
+const $=i=>document.getElementById(i);
+const CATS={ingreso:["Salario","Extra","Otro"],gasto:["Vivienda","Comida","Transporte","Servicios","Ocio","Otro"],inversion:["ETF (VOO)","Cajita Nu","Bitcoin","Acciones"]};
+const fmt=n=>new Intl.NumberFormat("es-CO",{style:"currency",currency:"COP",maximumFractionDigits:0}).format(n);
+const hoy=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+let items=[],col=null;
+$("fecha").value=hoy;$("mes").value=hoy.slice(0,7);
+const cats=()=>{$("cat").replaceChildren(...CATS[$("tipo").value].map(c=>new Option(c)))};cats();$("tipo").onchange=cats;
+function fila(texto,valor,id){
+ const li=document.createElement("li"),a=document.createElement("span"),b=document.createElement("span");
+ a.textContent=texto;b.textContent=valor;li.append(a,b);
+ if(id){const x=document.createElement("button");x.textContent="Borrar";
+  x.onclick=async()=>{if(x.textContent==="Borrar"){x.textContent="¿Seguro?";return}
+   try{if(col)await col.doc(id).delete();else{items=items.filter(i=>i.id!==id);local();pinta()}}catch(e){$("estado").textContent="No se pudo borrar. Intenta otra vez."}};
+  li.append(x)}
+ return li}
+function pinta(){
+ items.forEach(i=>{if(i.cat==="CDT o ahorro")i.cat="Cajita Nu"});
+ graficas();
+ plan();
+ const m=items.filter(i=>i.fecha.startsWith($("mes").value)).sort((a,b)=>b.fecha.localeCompare(a.fecha));
+ const s=t=>m.filter(i=>i.tipo===t).reduce((n,i)=>n+i.valor,0);
+ const I=s("ingreso"),G=s("gasto"),V=s("inversion");
+ $("saldo").textContent=fmt(I-G-V);$("saldo").style.color=I-G-V<0?"var(--red)":"var(--acc)";
+ $("res").textContent=`Ingresos ${fmt(I)}, gastos ${fmt(G)}, invertido ${fmt(V)}`;
+ $("lista").replaceChildren(...m.map(i=>fila(`${i.fecha.slice(8)} · ${i.cat}${i.nota?" · "+i.nota:""}`,(i.tipo==="ingreso"?"+":"−")+fmt(i.valor),i.id)));
+ if(!m.length)$("lista").append(fila("Aún no hay movimientos este mes",""));
+ const inv=items.filter(i=>i.tipo==="inversion"),suma=a=>a.reduce((n,i)=>n+i.valor,0);
+ $("inv").replaceChildren(...CATS.inversion.map(c=>fila(c,fmt(suma(inv.filter(i=>i.cat===c))))),fila("Total aportado",fmt(suma(inv))))}
+function barras(id,datos){
+ const max=Math.max(1,...datos.map(d=>d[1]));
+ $(id).replaceChildren(...datos.map(([n,v,r])=>{const d=document.createElement("div"),b=document.createElement("i");d.className=r?"g r":"g";d.textContent=n+": "+fmt(v);b.style.width=(v/max*100)+"%";d.append(b);return d}))}
+function graficas(){
+ const m=items.filter(i=>i.fecha.startsWith($("mes").value));
+ const s=(a,k,v)=>a.filter(i=>i[k]===v).reduce((n,i)=>n+i.valor,0);
+ barras("gmes",[["Ingresos",s(m,"tipo","ingreso")],["Gastos",s(m,"tipo","gasto"),1],["Invertido",s(m,"tipo","inversion")]]);
+ barras("gcat",CATS.gasto.map(c=>[c,s(m.filter(i=>i.tipo==="gasto"),"cat",c),1]));
+ barras("ginv",CATS.inversion.map(c=>[c,s(items.filter(i=>i.tipo==="inversion"),"cat",c)]))}
+function plan(){
+ $("plan").replaceChildren(...[["ETF (VOO)",300000],["Cajita Nu",175000],["Bitcoin",25000]].map(([c,meta])=>{const v=items.filter(i=>i.tipo==="inversion"&&i.cat===c&&i.fecha.startsWith($("mes").value)).reduce((n,i)=>n+i.valor,0),d=document.createElement("div"),b=document.createElement("i");d.className="g";d.textContent=c+": "+fmt(v)+" de "+fmt(meta);b.style.width=Math.min(100,v/meta*100)+"%";d.append(b);return d}))}
+function local(){try{localStorage.setItem("cuentas",JSON.stringify(items))}catch(e){$("estado").textContent="Este navegador no permite guardar."}}
+$("mes").onchange=pinta;
+$("f").onsubmit=async e=>{e.preventDefault();
+ const valor=Number($("valor").value.replace(/\D/g,""));
+ if(!valor){$("estado").textContent="Escribe un valor mayor que cero.";return}
+ const d={tipo:$("tipo").value,cat:$("cat").value,valor,nota:$("nota").value.trim(),fecha:$("fecha").value};
+ const id="m"+Date.now();
+ $("add").disabled=true;
+ try{if(col)await col.doc(id).set(d);else{items.push({...d,id});local()}
+  $("mes").value=d.fecha.slice(0,7);$("valor").value=$("nota").value="";$("estado").textContent="Guardado.";pinta()}
+ catch(x){$("estado").textContent="No se pudo guardar. Intenta otra vez."}
+ $("add").disabled=false};
+function soloLocal(){
+ try{items=JSON.parse(localStorage.getItem("cuentas"))||[]}catch(e){}
+ $("estado").textContent="Los datos se guardan solo en este dispositivo.";$("add").disabled=false;pinta()}
+(async()=>{
+ if(!window.claude){soloLocal();return}
+ const [db,user]=await Promise.all([claude.use("db"),claude.use("user")]);
+ if(!db||!user){soloLocal();return}
+ col=db.collection("data/users/"+await user.id());
+ col.onSnapshot(q=>{items=q.docs.map(s=>({...s.data(),id:s.id}));$("add").disabled=false;if($("estado").textContent==="Cargando…")$("estado").textContent="";pinta()},()=>{$("estado").textContent="No se pudieron cargar los datos. Vuelve a abrir la app."});
+})().catch(()=>{$("estado").textContent="No se pudieron cargar los datos. Vuelve a abrir la app."});
+pinta();
+</script></body></html>
