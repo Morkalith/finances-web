@@ -1,139 +1,499 @@
 <!doctype html>
-<html lang="es"><head>
+<html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Finances</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap">
-<meta name="claude:search" content="Aplicación para registrar ingresos, gastos e inversiones en pesos, mes a mes. Muestra lo disponible y el total invertido por destino.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
+<meta name="claude:search" content="App to record income, expenses and investments in Colombian pesos, month by month. Shows what is left, monthly investment goals and price charts.">
 <style>
-:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#eef3f1;--card:#fff;--ink:#14302a;--mut:#56706a;--acc:#0b6e55;--red:#a93a3a;--line:#cbdad5}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0f1c19;--card:#182a26;--ink:#e6f2ee;--mut:#9bb5ae;--acc:#4cc9a3;--red:#f08c8c;--line:#2d453f}}
-:root[data-theme=light]{color-scheme:dark;--bg:#0f1c19;--card:#182a26;--ink:#e6f2ee;--mut:#9bb5ae;--acc:#4cc9a3;--red:#f08c8c;--line:#2d453f}
-*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px 'JetBrains Mono',monospace}
-.g{margin:8px 0;font-size:.85rem}.g i{display:block;height:12px;border-radius:4px;background:var(--acc);margin-top:3px}.g.r i{background:var(--red)}a{color:var(--acc);display:inline-block;padding:8px 16px 8px 0}
-main{max-width:480px;margin:auto;padding:16px}
-h1{font-size:1.1rem;margin:0}h2{font-size:1rem;margin:24px 0 8px}
-input,select,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:11px;width:100%}
-button{cursor:pointer}button:disabled{opacity:.5}
-.top{display:flex;gap:12px;align-items:center;justify-content:space-between}.top input{width:auto}
-#saldo{font-size:2.4rem;font-weight:700;margin:4px 0;font-variant-numeric:tabular-nums}
-p{margin:4px 0;color:var(--mut)}
-form{display:grid;gap:8px}
-#add{background:var(--acc);color:var(--bg);border:0;font-weight:700}
-ul{list-style:none;padding:0;margin:0}
-li{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}
-li button{width:auto;padding:6px 10px;font-size:.85rem}
-main{padding-bottom:90px}nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}nav button{border:0;border-radius:0;padding:16px 2px;font-size:.75rem;color:var(--mut)}nav button.on{color:var(--acc);font-weight:700}
-#splash{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;background:#0c0d0f;color:#eee;font-size:1.3rem;animation:fuera .3s 2.3s forwards}
+:root{color-scheme:light;--bg:#f2f4f7;--card:#fff;--ink:#1a2230;--mut:#586273;--line:#e5e9ef;--marca:#f7931a;--suave:#fff1de;--libre:#1c9a70;--gasto:#e0566b;--inv:#4467d8;--mal:#c22f47;--barra:72px;--abajo:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.4 Figtree,Roboto,system-ui,sans-serif;font-variant-numeric:tabular-nums;overscroll-behavior-y:none}
+h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
+button,input{font:inherit;color:inherit}
+button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+button:disabled{opacity:.5}
+:focus{outline:0}:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
+main{max-width:520px;margin:auto;padding:calc(12px + env(safe-area-inset-top,0px)) 16px calc(var(--barra) + 32px + var(--abajo))}
+
+/* Mes */
+.mes{display:flex;align-items:center;justify-content:space-between}
+.mes button{width:48px;height:48px;display:grid;place-items:center;border-radius:50%;color:var(--mut)}
+.mes button:active{color:var(--ink)}
+.mes .cual{width:auto;display:flex;align-items:center;gap:4px;padding:0 14px 0 16px;border-radius:24px;color:var(--ink);font-weight:600;font-size:1.0625rem}
+.mes .cual svg{width:18px;height:18px;transform:rotate(90deg)!important;color:var(--mut)}
+.anio{margin:8px 0}.anio b{font-size:1.375rem;font-weight:700}
+#meses{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#meses button{min-height:52px;border-radius:14px;background:var(--bg);font-weight:500;border:2px solid transparent}
+#meses button.hoy{color:#b35f00;font-weight:700}
+#meses button[aria-pressed=true]{background:var(--suave);border-color:var(--marca);color:var(--ink);font-weight:700}
+
+/* Resumen */
+.resumen{padding:16px 4px 8px}
+.resumen>p{color:var(--mut)}
+#saldo{font-size:min(3.25rem,12.5vw);font-weight:700;line-height:1.1;letter-spacing:-.03em;margin:2px 0 4px;white-space:nowrap}
+#saldo.largo{font-size:min(2.5rem,8.5vw)}
+#saldo.mal{color:var(--mal)}
+#reparto{display:flex;gap:3px;height:20px;margin:20px 0 14px;border-radius:10px;overflow:hidden;background:var(--line)}
+#reparto i{display:block;min-width:4px;transition:flex-grow .3s cubic-bezier(.2,.8,.2,1)}
+.clave{display:grid;gap:8px}
+.clave li{display:flex;align-items:center;gap:10px}
+.clave i{width:12px;height:12px;border-radius:4px}
+.clave b{margin-inline-start:auto;font-weight:600}
+.libre{background:var(--libre)}.gasto{background:var(--gasto)}.inv{background:var(--inv)}
+
+.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:20px 0 8px}
+.acts button{background:var(--card);border-radius:16px;padding:14px 4px 12px;font-weight:600;font-size:.9375rem;display:grid;justify-items:center;gap:6px;transition:transform .12s ease-out}
+.acts button:active,.principal:active,nav .mas:active span{transform:scale(.97)}
+.acts svg{color:var(--mut)}
+
+/* Tarjetas */
+.card{background:var(--card);border-radius:20px;padding:18px 16px;margin-top:12px}
+h2{font-size:1.125rem;font-weight:700;letter-spacing:-.01em}
+.cab{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.cab button{color:var(--mut);font-weight:600;padding:10px 0;padding-inline-start:12px;margin:-10px 0}
+.nota{color:var(--mut);font-size:.9375rem}
+.vacio{color:var(--mut);padding:14px 0 2px}
+.dato{padding-top:16px}
+.dato div{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.dato div span:first-child{font-weight:500}
+.dato div span:last-child{color:var(--mut);font-size:.9375rem;text-align:end}
+.dato div b{color:var(--ink);font-weight:600}
+.riel{height:8px;border-radius:4px;background:var(--line);margin-top:8px;overflow:hidden}
+.riel i{display:block;height:100%;border-radius:4px;transition:width .3s cubic-bezier(.2,.8,.2,1)}
+
+/* Movimientos */
+.dia{font-size:.9375rem;font-weight:600;color:var(--mut);padding:20px 4px 0}
+.dia+.card{margin-top:8px}
+.movs{padding:4px 16px}
+.mov{display:flex;align-items:center;gap:12px;padding:12px 0}
+.mov+.mov{border-top:1px solid var(--line)}
+.ico{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;flex:none;background:var(--bg);color:var(--ink)}
+.ico svg{width:22px;height:22px}
+.txt{min-width:0;flex:1}
+.txt b{display:block;font-weight:600}
+.txt span{display:block;color:var(--mut);font-size:.9375rem;overflow-wrap:anywhere}
+.val{font-weight:600;white-space:nowrap}.val.mas{color:#127a57}
+.borrar{width:44px;height:44px;margin-inline-end:-12px;display:grid;place-items:center;color:var(--mut);flex:none}
+.borrar svg{width:20px;height:20px}
+.borrar:active{color:var(--mal)}
+iframe{display:block;width:100%;height:320px;border:0;margin-top:12px;border-radius:12px}
+.total{font-size:min(2.5rem,10vw);font-weight:700;letter-spacing:-.03em;line-height:1.15}
+
+button.dato{display:block;width:100%;text-align:start}
+button.dato .i{width:16px;height:16px;display:inline-block;vertical-align:-2px;margin:0;margin-inline:4px -4px;color:var(--mut)}
+.card .nota{margin-top:2px}
+.otra{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;margin-top:12px;border-radius:20px;border:2px dashed #c9d0da;font-weight:600}
+.linea{display:block;margin-top:16px}#symAy{margin-top:6px}#sug{margin-top:12px}
+.marca{display:flex;align-items:center;gap:12px;min-height:48px;margin-top:8px;font-weight:500}.marca input{width:22px;height:22px;accent-color:var(--marca);margin:0}
+.quitar{display:block;width:100%;min-height:48px;margin-top:4px;margin-bottom:-8px;color:var(--mal);font-weight:600}
+.metaL{display:grid;grid-template-columns:1fr minmax(0,10rem);align-items:center;gap:12px;padding-top:10px;font-weight:500;overflow-wrap:anywhere}.metaL input{text-align:end}
+.sumaM{display:flex;justify-content:space-between;padding-top:18px}
+
+.dato b,.val,.clave b,#saldo,.total,#metasT{unicode-bidi:isolate}
+[dir=rtl] .val,[dir=rtl] .dato b,[dir=rtl] .clave b,[dir=rtl] #metasT{direction:ltr}
+[dir=rtl] .mes svg,[dir=rtl] button.dato .i{transform:scaleX(-1)}
+[dir=rtl] #saldo,[dir=rtl] .total{direction:ltr;text-align:right}
+[dir=rtl] .clave b{margin:0 auto 0 0}
+[dir=rtl] .monto{direction:ltr}
+
+/* Menú */
+nav{position:fixed;z-index:5;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding-bottom:var(--abajo)}
+nav>div{max-width:520px;margin:auto;display:grid;grid-template-columns:repeat(4,1fr);height:var(--barra)}
+nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:.8125rem;font-weight:500;color:var(--mut);min-width:0;text-align:center}
+nav button:focus-visible{outline-offset:-4px;border-radius:14px}
+nav [data-t] svg{margin:4px 0}
+nav button[aria-current]{color:var(--ink);font-weight:700}
+nav button[aria-current] svg{fill:var(--suave);stroke:#b35f00}
+nav .mas{color:var(--ink);font-weight:600}
+nav .mas span{display:grid;place-items:center;width:52px;height:32px;border-radius:16px;background:var(--marca);transition:transform .12s ease-out}
+
+/* Registrar */
+dialog{border:0;padding:0;color:inherit;background:var(--card);width:100%;max-width:520px;max-height:calc(100dvh - 24px);margin:auto auto 0;border-radius:24px 24px 0 0;overflow:auto;overscroll-behavior:contain}
+dialog[open]{animation:sube .26s cubic-bezier(.2,.8,.2,1)}
+dialog::backdrop{background:#1a223080;animation:ve .2s}
+@keyframes sube{from{transform:translateY(100%)}}@keyframes ve{from{opacity:0}}
+form{padding:12px 16px 0}
+form .cab{align-items:center}
+.cerrar{width:44px;height:44px;margin:0!important;margin-inline-end:-10px!important;padding:0!important;display:grid;place-items:center}
+.tipos{display:grid;grid-template-columns:repeat(3,1fr);background:var(--bg);border-radius:14px;padding:4px;margin-top:8px}
+.op{position:relative;cursor:pointer;-webkit-user-select:none;user-select:none}
+.op input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.op span{display:flex;align-items:center;justify-content:center;gap:8px}
+.op :focus-visible+span{outline:2px solid var(--ink);outline-offset:1px}
+.tipos span{height:42px;border-radius:10px;font-weight:600;color:var(--mut)}
+.tipos :checked+span{background:var(--card);color:var(--ink);box-shadow:0 1px 3px #1a223026}
+.monto{display:flex;align-items:baseline;gap:8px;margin:18px 0 4px;border-bottom:2px solid var(--line);font-size:2.25rem;font-weight:700;letter-spacing:-.02em}
+.monto:focus-within{border-color:var(--marca)}
+.monto span{color:var(--mut)}
+.monto input{border:0;background:none;width:100%;min-width:0;padding:4px 0 8px;letter-spacing:inherit}
+.monto input:focus-visible,.dos input:focus-visible,.linea input:focus-visible,.metaL input:focus-visible{outline:0}
+::placeholder{color:#6b7585;opacity:1}
+.err{color:var(--mal);font-weight:500;min-height:1.4em;font-size:.9375rem}
+.campo{display:block;font-weight:600;font-size:.9375rem;margin:0 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+#cat{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px;border:0;padding:0;min-width:0}
+#cat legend{padding:0}
+#cat .op span,.chip{height:44px;padding:0 14px 0 10px;border-radius:14px;background:var(--bg);font-weight:500;border:2px solid transparent}
+#cat svg,.chip svg{width:20px;height:20px}
+.chip{display:flex;align-items:center;gap:8px}.chip.nueva{background:none;border-color:var(--line)}
+#cat :checked+span{background:var(--suave);border-color:var(--marca);font-weight:600}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.dos>*{min-width:0}
+.dos input,.linea input,.metaL input{width:100%;height:48px;border:2px solid transparent;border-radius:14px;background:var(--bg);padding:0 12px;-webkit-appearance:none;appearance:none}
+.dos input:focus,.linea input:focus,.metaL input:focus{border-color:var(--marca)}
+.pie{position:sticky;bottom:0;background:var(--card);padding:16px 0 calc(16px + var(--abajo))}
+.principal{width:100%;height:54px;border-radius:16px;background:var(--marca);font-weight:700;font-size:1.0625rem;transition:transform .12s ease-out}
+
+#aviso{position:fixed;z-index:6;left:16px;right:16px;bottom:calc(var(--barra) + 12px + var(--abajo));max-width:488px;margin:auto;background:var(--ink);color:#fff;border-radius:16px;padding:4px 4px 4px 16px;min-height:52px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+#aviso button{color:#ffc27a;font-weight:700;padding:12px 14px}
+#splash{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;background:#0c0d0f;color:#eee;font-size:1.5rem;animation:fuera .3s 2.3s forwards}
 @keyframes fuera{to{opacity:0;visibility:hidden}}
 .c{animation:cae .55s both}
 @keyframes cae{0%{transform:translateY(-260px);opacity:0}60%{transform:translateY(0);opacity:1;animation-timing-function:ease-out}78%{transform:translateY(-10px);animation-timing-function:ease-in}100%{transform:translateY(0)}}
-:root,:root[data-theme]{color-scheme:light;--bg:#f5f5f5;--card:#fff;--ink:#1e2026;--mut:#848e9c;--acc:#c99400;--red:#f6465d;--line:#eee}
-main{padding:16px 16px 110px}h1{font-size:1.1rem}
-.top input{border:0;border-radius:20px;padding:8px 12px}
-.hero{padding:20px 0 4px}.hero p{font-size:.8rem}
-#saldo{font-size:2.3rem;color:var(--ink)!important;letter-spacing:-.04em;margin:6px 0}
-#saldo[style*="red"]{color:var(--red)!important}
-.acts{display:flex;gap:8px;margin-top:16px}.acts button{border:0;border-radius:30px;padding:12px 2px;font-size:.8rem;font-weight:700}.acts button:first-child{background:#fcd535}
-h2{font-size:.85rem;color:var(--mut);margin:0;padding:16px 16px 6px;background:#fff;border-radius:16px 16px 0 0;margin-top:14px}
-section>h2+div,section>h2+ul,section>h2+form{background:#fff;border-radius:0 0 16px 16px;padding:4px 16px 14px;margin:0}
-section>iframe,section>p:not(.hero p){margin:0}
-input,select,button{border-radius:8px;border-color:#eaecef}form input,form select{background:#f5f5f5}
-form{gap:10px}#add{background:#fcd535;color:#1e2026}
-.g{margin:14px 0;font-size:.8rem}.g i{height:8px;border-radius:4px;background:#fcd535;margin-top:6px}.g.r i{background:var(--red)}
-li{padding:13px 0;font-size:.85rem}a{color:var(--acc)}
-nav{background:#fff;border-radius:20px 20px 0 0;box-shadow:0 -2px 12px #0000000f;align-items:flex-end}
-nav button{border:0;background:none;font-size:.7rem;padding:18px 2px}nav button.on{color:var(--ink);font-weight:700}
-nav button[data-t=nuevo]{padding-top:0;transform:translateY(-6px)}
-nav button[data-t=nuevo]::before{content:"+";display:block;width:52px;height:52px;margin:-14px auto 4px;border-radius:50%;background:#fcd535;color:#1e2026;font-size:2rem;line-height:50px;pointer-events:none}
-</style></head><body><div id="splash" aria-hidden="true"><svg viewBox="-80 0 160 200" width="180"><g class="c" style="animation-delay:0.00s"><g transform="translate(0 176)"><path d="M-54 0v11a54 14 0 0 0 108 0V0z" fill="#b5650a"/><path d="M-36 11v10M-18 14v10M0 14v11M18 14v10M36 11v10" stroke="#7a4305" stroke-width="2"/><ellipse rx="54" ry="14" fill="#f7931a" stroke="#ffc273" stroke-width="2"/><ellipse rx="38" ry="9" fill="none" stroke="#ffd29a"/></g></g><g class="c" style="animation-delay:0.22s"><g transform="translate(7 158)"><path d="M-54 0v11a54 14 0 0 0 108 0V0z" fill="#b5650a"/><path d="M-36 11v10M-18 14v10M0 14v11M18 14v10M36 11v10" stroke="#7a4305" stroke-width="2"/><ellipse rx="54" ry="14" fill="#f7931a" stroke="#ffc273" stroke-width="2"/><ellipse rx="38" ry="9" fill="none" stroke="#ffd29a"/></g></g><g class="c" style="animation-delay:0.44s"><g transform="translate(-5 140)"><path d="M-54 0v11a54 14 0 0 0 108 0V0z" fill="#b5650a"/><path d="M-36 11v10M-18 14v10M0 14v11M18 14v10M36 11v10" stroke="#7a4305" stroke-width="2"/><ellipse rx="54" ry="14" fill="#f7931a" stroke="#ffc273" stroke-width="2"/><ellipse rx="38" ry="9" fill="none" stroke="#ffd29a"/></g></g><g class="c" style="animation-delay:0.66s"><g transform="translate(4 122)"><path d="M-54 0v11a54 14 0 0 0 108 0V0z" fill="#b5650a"/><path d="M-36 11v10M-18 14v10M0 14v11M18 14v10M36 11v10" stroke="#7a4305" stroke-width="2"/><ellipse rx="54" ry="14" fill="#f7931a" stroke="#ffc273" stroke-width="2"/><ellipse rx="38" ry="9" fill="none" stroke="#ffd29a"/></g></g><g class="c" style="animation-delay:0.88s"><g transform="translate(-7 104)"><path d="M-54 0v11a54 14 0 0 0 108 0V0z" fill="#b5650a"/><path d="M-36 11v10M-18 14v10M0 14v11M18 14v10M36 11v10" stroke="#7a4305" stroke-width="2"/><ellipse rx="54" ry="14" fill="#f7931a" stroke="#ffc273" stroke-width="2"/><ellipse rx="38" ry="9" fill="none" stroke="#ffd29a"/></g></g><g class="c" style="animation-delay:1.10s"><g transform="translate(2 86)"><path d="M-54 0v11a54 14 0 0 0 108 0V0z" fill="#b5650a"/><path d="M-36 11v10M-18 14v10M0 14v11M18 14v10M36 11v10" stroke="#7a4305" stroke-width="2"/><ellipse rx="54" ry="14" fill="#f7931a" stroke="#ffc273" stroke-width="2"/><ellipse rx="38" ry="9" fill="none" stroke="#ffd29a"/></g></g><g class="c" style="animation-delay:1.32s"><g transform="translate(0 44)"><circle r="34" fill="#f7931a" stroke="#b5650a" stroke-width="5"/><circle r="25" fill="none" stroke="#ffd29a" stroke-width="1.5"/><text y="13" text-anchor="middle" font-size="38" font-weight="700" fill="#fff" font-family="sans-serif">₿</text></g></g></svg><b>finances</b></div><main><div class="top"><h1>Finances</h1><input type="month" id="mes" aria-label="Mes"></div><p id="estado" role="status">Cargando…</p><section id="t-inicio">
+@media(max-width:350px){.dos{grid-template-columns:1fr}.mov{gap:10px}.acts button{font-size:.875rem}}
+@media(prefers-reduced-motion:reduce){*,::backdrop{animation-duration:.01ms!important;transition:none!important}.c{animation-delay:0s!important}}
+</style></head><body><div id="splash" aria-hidden="true"><svg viewBox="-80 0 160 200" width="180"><g class="c" style="animation-delay:0.00s"><g transform="translate(0 176)"><path d="M-54 0v11a54 14 0 0 0 108 0V0z" fill="#b5650a"/><path d="M-36 11v10M-18 14v10M0 14v11M18 14v10M36 11v10" stroke="#7a4305" stroke-width="2"/><ellipse rx="54" ry="14" fill="#f7931a" stroke="#ffc273" stroke-width="2"/><ellipse rx="38" ry="9" fill="none" stroke="#ffd29a"/></g></g><g class="c" style="animation-delay:0.22s"><g transform="translate(7 158)"><path d="M-54 0v11a54 14 0 0 0 108 0V0z" fill="#b5650a"/><path d="M-36 11v10M-18 14v10M0 14v11M18 14v10M36 11v10" stroke="#7a4305" stroke-width="2"/><ellipse rx="54" ry="14" fill="#f7931a" stroke="#ffc273" stroke-width="2"/><ellipse rx="38" ry="9" fill="none" stroke="#ffd29a"/></g></g><g class="c" style="animation-delay:0.44s"><g transform="translate(-5 140)"><path d="M-54 0v11a54 14 0 0 0 108 0V0z" fill="#b5650a"/><path d="M-36 11v10M-18 14v10M0 14v11M18 14v10M36 11v10" stroke="#7a4305" stroke-width="2"/><ellipse rx="54" ry="14" fill="#f7931a" stroke="#ffc273" stroke-width="2"/><ellipse rx="38" ry="9" fill="none" stroke="#ffd29a"/></g></g><g class="c" style="animation-delay:0.66s"><g transform="translate(4 122)"><path d="M-54 0v11a54 14 0 0 0 108 0V0z" fill="#b5650a"/><path d="M-36 11v10M-18 14v10M0 14v11M18 14v10M36 11v10" stroke="#7a4305" stroke-width="2"/><ellipse rx="54" ry="14" fill="#f7931a" stroke="#ffc273" stroke-width="2"/><ellipse rx="38" ry="9" fill="none" stroke="#ffd29a"/></g></g><g class="c" style="animation-delay:0.88s"><g transform="translate(-7 104)"><path d="M-54 0v11a54 14 0 0 0 108 0V0z" fill="#b5650a"/><path d="M-36 11v10M-18 14v10M0 14v11M18 14v10M36 11v10" stroke="#7a4305" stroke-width="2"/><ellipse rx="54" ry="14" fill="#f7931a" stroke="#ffc273" stroke-width="2"/><ellipse rx="38" ry="9" fill="none" stroke="#ffd29a"/></g></g><g class="c" style="animation-delay:1.10s"><g transform="translate(2 86)"><path d="M-54 0v11a54 14 0 0 0 108 0V0z" fill="#b5650a"/><path d="M-36 11v10M-18 14v10M0 14v11M18 14v10M36 11v10" stroke="#7a4305" stroke-width="2"/><ellipse rx="54" ry="14" fill="#f7931a" stroke="#ffc273" stroke-width="2"/><ellipse rx="38" ry="9" fill="none" stroke="#ffd29a"/></g></g><g class="c" style="animation-delay:1.32s"><g transform="translate(0 44)"><circle r="34" fill="#f7931a" stroke="#b5650a" stroke-width="5"/><circle r="25" fill="none" stroke="#ffd29a" stroke-width="1.5"/><text y="13" text-anchor="middle" font-size="38" font-weight="700" fill="#fff" font-family="sans-serif">₿</text></g></g></svg><b>finances</b></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="inicio" viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM9.5 20v-6h5v6"/></symbol>
+<symbol id="recibo" viewBox="0 0 24 24"><path d="M6 3.5h12v17l-3-2-3 2-3-2-3 2zM9.5 8.5h5M9.5 12.5h5"/></symbol>
+<symbol id="sube" viewBox="0 0 24 24"><path d="M3.5 17 9 11.500l4 4L20.500 8M15 8h5.500v5.500"/></symbol>
+<symbol id="mas" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="entra" viewBox="0 0 24 24"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></symbol>
+<symbol id="sale" viewBox="0 0 24 24"><path d="M12 16V5M7 9.500l5-5 5 5M5 20h14"/></symbol>
+<symbol id="ant" viewBox="0 0 24 24"><path d="m14.500 6-6 6 6 6"/></symbol>
+<symbol id="sig" viewBox="0 0 24 24"><path d="m9.500 6 6 6-6 6"/></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+<symbol id="basura" viewBox="0 0 24 24"><path d="M4.500 7h15M9 7V4.500h6V7M6.500 7l.8 12.500h9.400L17.500 7M10.200 11v5M13.800 11v5"/></symbol>
+<symbol id="salario" viewBox="0 0 24 24"><path d="M4 8h16v11H4zM9 8V5h6v3M4 13h16"/></symbol>
+<symbol id="extra" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M12 8.500v7M8.500 12h7"/></symbol>
+<symbol id="otro" viewBox="0 0 24 24"><path d="M5.500 12h.01M12 12h.01M18.500 12h.01" stroke-width="3"/></symbol>
+<symbol id="comida" viewBox="0 0 24 24"><path d="M7.500 3.500v17M4.500 3.500V8a3 3 0 0 0 6 0V3.500M17 20.500v-17c-2.500 1.500-3.500 4-3.500 7.500 0 1.500 1 2.500 3.500 2.500"/></symbol>
+<symbol id="bus" viewBox="0 0 24 24"><path d="M5 4.500h14V17H5zM5 11.500h14M7.500 17v2.500M16.500 17v2.500M8.500 14.300h.01M15.500 14.300h.01"/></symbol>
+<symbol id="rayo" viewBox="0 0 24 24"><path d="M13 3 5.500 13.500H12L11 21l7.500-10.500H12z"/></symbol>
+<symbol id="ocio" viewBox="0 0 24 24"><path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4zM14 7v2M14 11v2M14 15v2"/></symbol>
+<symbol id="caja" viewBox="0 0 24 24"><path d="M4 9h16v10H4zM4 9l2.500-4h11L20 9M9.500 13h5"/></symbol>
+<symbol id="btc" viewBox="0 0 24 24"><path d="M8 5.500h5.500a3.200 3.200 0 0 1 0 6.400H8h6.200a3.300 3.300 0 0 1 0 6.600H8M9 5.500v13M10.500 3v2.500M13.500 3v2.500M10.500 18.500V21M13.500 18.500V21"/></symbol>
+<symbol id="acciones" viewBox="0 0 24 24"><path d="M5 20v-7M12 20V4M19 20V9"/></symbol>
+</defs></svg>
+<main>
+<h1 hidden>Finances</h1>
+<div class="mes" id="barraMes"><button type="button" id="antes" aria-label="Previous month"><svg class="i"><use href="#ant"/></svg></button><button type="button" class="cual" id="mesBtn" aria-haspopup="dialog"><span id="mesTxt"></span><svg class="i"><use href="#sig"/></svg></button><input type="hidden" id="mes"><button type="button" id="despues" aria-label="Next month"><svg class="i"><use href="#sig"/></svg></button></div>
 
-<div class="hero"><p>Disponible este mes</p><div id="saldo">$0</div>
-<p id="res"></p><div class="acts"><button type="button" data-k="ingreso">Ingreso</button><button type="button" data-k="gasto">Gasto</button><button type="button" data-k="inversion">Invertir</button></div></div>
-<h2>Plan del mes</h2><div id="plan"></div>
-<h2>Gráfica del mes</h2><div id="gmes"></div>
-<h2>Gastos por categoría</h2><div id="gcat"></div>
-</section><section id="t-nuevo" hidden><h2>Nuevo movimiento</h2>
-<form id="f">
-<select id="tipo" aria-label="Tipo"><option value="ingreso">Ingreso</option><option value="gasto">Gasto</option><option value="inversion">Inversión</option></select>
-<select id="cat" aria-label="Categoría"></select>
-<input id="valor" inputmode="numeric" placeholder="Valor en pesos" aria-label="Valor en pesos" required>
-<input id="nota" placeholder="Nota (opcional)" aria-label="Nota" maxlength="60">
-<input type="date" id="fecha" aria-label="Fecha" required>
-<button id="add" disabled>Guardar</button>
-</form>
+<section id="t-inicio">
+<div class="resumen"><p id="saldoTxt">Left this month</p><div id="saldo">$ 0</div><p id="res">Loading…</p>
+<div id="reparto" aria-hidden="true"></div><ul class="clave" id="clave"></ul></div>
+<div class="acts"><button type="button" data-k="ingreso"><svg class="i"><use href="#entra"/></svg>Income</button><button type="button" data-k="gasto"><svg class="i"><use href="#sale"/></svg>Expense</button><button type="button" data-k="inversion"><svg class="i"><use href="#sube"/></svg>Invest</button></div>
+<div class="card"><h2>Spending by category</h2><div id="gcat"></div></div>
+<div class="card"><div class="cab"><h2>Investment goals</h2><button type="button" id="metas">Edit goals</button></div><div id="plan"></div></div>
+<div class="card" id="cajaUltimos"><div class="cab"><h2>Latest activity</h2><button type="button" id="todos">See all</button></div><div id="ultimos"></div></div>
+</section>
 
-</section><section id="t-inver" hidden><h2>Total invertido</h2><ul id="inv"></ul>
-<h2>Invertido por destino</h2><div id="ginv"></div>
-<h2>Precios en vivo</h2>
-<p>VOO</p><iframe title="VOO" src="https://s.tradingview.com/widgetembed/?symbol=AMEX%3AVOO&interval=D&theme=light&locale=es" style="width:100%;height:320px;border:0"></iframe>
-<p>Bitcoin</p><iframe title="Bitcoin" src="https://s.tradingview.com/widgetembed/?symbol=BITSTAMP%3ABTCUSD&interval=60&theme=light&locale=es" style="width:100%;height:320px;border:0"></iframe>
-</section><section id="t-movs" hidden><h2>Movimientos del mes</h2><ul id="lista"></ul>
+<section id="t-movs" hidden><div id="lista"></div><p class="nota" id="donde" style="padding:20px 4px 0"></p></section>
+
+<section id="t-inver" hidden>
+<div class="resumen"><p>Total contributed</p><div class="total" id="aportado">$ 0</div></div>
+<div class="card"><div class="cab"><h2>My investments</h2><button type="button" id="nuevaInv">Add</button></div><p class="nota">Tap one to change its name, goal or chart.</p><div id="ginv"></div></div>
+<div id="graf"></div>
+<button type="button" class="otra" id="nuevaGraf"><svg class="i"><use href="#mas"/></svg>Add a chart</button>
 </section></main>
-<nav><button type="button" data-t="inicio" class=on>Inicio</button><button type="button" data-t="nuevo">Registrar</button><button type="button" data-t="inver">Inversión</button><button type="button" data-t="movs">Historial</button></nav>
-<script>document.querySelector("nav").onclick=e=>{const t=e.target.dataset.t;if(!t)return;document.querySelectorAll("section").forEach(s=>s.hidden=s.id!=="t-"+t);document.querySelectorAll("nav button").forEach(b=>b.className=b.dataset.t===t?"on":"");scrollTo(0,0)}</script>
+
+<div id="aviso" role="status" hidden><span></span><button type="button">Undo</button></div>
+<nav aria-label="Main"><div>
+<button type="button" data-t="inicio" aria-current="page"><svg class="i"><use href="#inicio"/></svg>Home</button>
+<button type="button" data-t="movs"><svg class="i"><use href="#recibo"/></svg>History</button>
+<button type="button" data-t="inver"><svg class="i"><use href="#sube"/></svg>Investments</button>
+<button type="button" class="mas" id="abrir"><span><svg class="i"><use href="#mas"/></svg></span>Add</button>
+</div></nav>
+
+<dialog id="hoja" aria-labelledby="hojaT"><form id="f" novalidate>
+<div class="cab"><h2 id="hojaT">New entry</h2><button type="button" class="cerrar" aria-label="Close"><svg class="i"><use href="#x"/></svg></button></div>
+<div class="tipos" role="radiogroup" aria-label="Type"><label class="op"><input type="radio" name="tipo" value="ingreso"><span>Income</span></label><label class="op"><input type="radio" name="tipo" value="gasto" checked><span>Expense</span></label><label class="op"><input type="radio" name="tipo" value="inversion"><span>Investment</span></label></div>
+<label class="monto"><span>$</span><input id="valor" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="Amount in pesos" aria-describedby="err"></label>
+<p class="err" id="err" role="alert"></p>
+<fieldset id="cat"></fieldset>
+<div class="dos"><label><span class="campo">Date</span><input type="date" id="fecha" required></label><label><span class="campo">Note (optional)</span><input id="nota" maxlength="60" autocomplete="off"></label></div>
+<div class="pie"><button class="principal" id="add" disabled>Save</button></div>
+</form></dialog>
+
+<dialog id="hojaMes" aria-labelledby="hojaMesT"><form>
+<div class="cab"><h2 id="hojaMesT">Choose month</h2><button type="button" class="cerrar" aria-label="Close"><svg class="i"><use href="#x"/></svg></button></div>
+<div class="mes anio"><button type="button" id="anioAntes" aria-label="Previous year"><svg class="i"><use href="#ant"/></svg></button><b id="anio" aria-live="polite"></b><button type="button" id="anioDespues" aria-label="Next year"><svg class="i"><use href="#sig"/></svg></button></div>
+<div id="meses"></div>
+<div class="pie"><button type="button" class="principal" id="esteMes">This month</button></div>
+</form></dialog>
+
+<dialog id="hojaInv" aria-labelledby="hojaInvT"><form id="fi" novalidate>
+<div class="cab"><h2 id="hojaInvT"></h2><button type="button" class="cerrar" aria-label="Close"><svg class="i"><use href="#x"/></svg></button></div>
+<div id="sug"><span class="campo">Quick add</span><div class="chips"></div></div>
+<label class="linea"><span class="campo">Name</span><input id="invNom" maxlength="24" autocomplete="off"></label>
+<label class="linea"><span class="campo">Monthly goal in pesos (optional)</span><input id="invMeta" inputmode="numeric" autocomplete="off" placeholder="0"></label>
+<label class="linea"><span class="campo">Chart ticker (optional)</span><input id="invSym" maxlength="30" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XETR:VWCE" aria-describedby="symAy"></label>
+<p class="nota" id="symAy">Exchange and symbol as shown on TradingView.</p>
+<label class="marca"><input type="checkbox" id="invGraf"><span>Show price chart</span></label>
+<p class="err" id="errInv" role="alert"></p>
+<div class="pie"><button class="principal">Save</button><button type="button" class="quitar" id="invQuitar">Remove investment</button></div>
+</form></dialog>
+
+<dialog id="hojaMetas" aria-labelledby="hojaMetasT"><form id="fm" novalidate>
+<div class="cab"><h2 id="hojaMetasT">Monthly goals</h2><button type="button" class="cerrar" aria-label="Close"><svg class="i"><use href="#x"/></svg></button></div>
+<p class="nota">In pesos. They apply to every month. Leave at 0 for no goal.</p>
+<div id="metasL"></div>
+<p class="sumaM"><span>Total per month</span><b id="metasT"></b></p>
+<p class="err" id="errM" role="alert"></p>
+<div class="pie"><button class="principal">Save goals</button></div>
+</form></dialog>
+
 <script>
 const $=i=>document.getElementById(i);
-const CATS={ingreso:["Salario","Extra","Otro"],gasto:["Vivienda","Comida","Transporte","Servicios","Ocio","Otro"],inversion:["ETF (VOO)","Cajita Nu","Bitcoin","Acciones"]};
+// Idioma del teléfono. Para agregar otro: una línea más con los textos en el mismo orden. Si falta, sale en inglés
+const TXT={
+en:"Previous month|Next month|Choose month|Left this month|Overspent by|Loading…|Income|Expense|Invest|Investment|Investments|Spending by category|Investment goals|Edit goals|Latest activity|See all|Undo|Main|Home|History|Add|New entry|Type|Amount in pesos|Date|Note (optional)|Save|Close|Total contributed|My investments|Tap one to change its name, goal or chart.|Add a chart|Quick add|Name|Monthly goal in pesos (optional)|Chart ticker (optional)|Exchange and symbol as shown on TradingView.|Show price chart|Remove investment|Monthly goals|In pesos. They apply to every month. Leave at 0 for no goal.|Total per month|Save goals|Salary|Extra|Other|Housing|Food|Transport|Utilities|Leisure|Stocks|Entry deleted|Could not restore the entry.|Could not delete it. Try again.|Delete {0}, {1}|Could not save it. Try again.|Remove|Chart removed|Price of {0}|Remove chart: {0}|You received {0}|of {0} received|No income recorded this month yet|Nothing recorded this month yet|Spent|Invested|Left|Once you add an expense, you will see here where it went.|of {0}|done|No goals yet. Set how much you want to invest each month.|Today|Yesterday|No entries|Entries for this month will show up here.|Where to|Category|New|Edit {0}|New investment|{0} added|{0} saved|{0} removed. Its entries stay.|Enter a name.|You already have an investment with that name.|Goals saved|Enter an amount above zero.|Add an investment first.|Choose a date.|{0} of {1} saved|Your data is saved only on this device.|Could not load your data. Open the app again.|Previous year|Next year|This month",
+es:"Mes anterior|Mes siguiente|Elegir mes|Disponible este mes|Te pasaste por|Cargando…|Ingreso|Gasto|Invertir|Inversión|Inversión|Gastos por categoría|Metas de inversión|Editar metas|Últimos movimientos|Ver todos|Deshacer|Principal|Inicio|Historial|Agregar|Nuevo movimiento|Tipo|Valor en pesos|Fecha|Nota (opcional)|Guardar|Cerrar|Total aportado|Mis inversiones|Toca una para cambiar su nombre, meta o gráfica.|Agregar una gráfica|Agregar rápido|Nombre|Meta mensual en pesos (opcional)|Símbolo de la gráfica (opcional)|Bolsa y símbolo como aparecen en TradingView.|Mostrar gráfica de precio|Quitar inversión|Metas mensuales|En pesos. Se aplican a todos los meses. Deja 0 si no quieres meta.|Total al mes|Guardar metas|Salario|Extra|Otro|Vivienda|Comida|Transporte|Servicios|Ocio|Acciones|Movimiento borrado|No se pudo recuperar el movimiento.|No se pudo borrar. Intenta otra vez.|Borrar {0}, {1}|No se pudo guardar. Intenta otra vez.|Quitar|Gráfica quitada|Precio de {0}|Quitar gráfica: {0}|Recibiste {0}|de {0} que recibiste|Aún no registras ingresos este mes|Aún no hay movimientos este mes|Gastos|Invertido|Disponible|Cuando registres un gasto, aquí verás en qué se fue.|de {0}|completo|Aún no hay metas. Define cuánto quieres invertir cada mes.|Hoy|Ayer|Sin movimientos|Los movimientos de este mes aparecerán aquí.|Destino|Categoría|Nueva|Editar {0}|Nueva inversión|{0}: agregada|{0}: guardada|{0}: quitada. Sus movimientos se conservan.|Escribe un nombre.|Ya tienes una inversión con ese nombre.|Metas guardadas|Escribe un valor mayor que cero.|Primero agrega una inversión.|Elige una fecha.|{0} de {1}: guardado|Tus datos se guardan solo en este dispositivo.|No se pudieron cargar los datos. Vuelve a abrir la app.|Año anterior|Año siguiente|Este mes",
+pt:"Mês anterior|Próximo mês|Escolher mês|Disponível este mês|Você passou em|Carregando…|Receita|Gasto|Investir|Investimento|Investir|Gastos por categoria|Metas de investimento|Editar metas|Últimos lançamentos|Ver todos|Desfazer|Principal|Início|Histórico|Adicionar|Novo lançamento|Tipo|Valor em pesos|Data|Nota (opcional)|Salvar|Fechar|Total aportado|Meus investimentos|Toque em um para mudar nome, meta ou gráfico.|Adicionar gráfico|Adição rápida|Nome|Meta mensal em pesos (opcional)|Símbolo do gráfico (opcional)|Bolsa e símbolo como aparecem no TradingView.|Mostrar gráfico de preço|Remover investimento|Metas mensais|Em pesos. Valem para todos os meses. Deixe 0 para não ter meta.|Total por mês|Salvar metas|Salário|Extra|Outro|Moradia|Comida|Transporte|Contas|Lazer|Ações|Lançamento apagado|Não foi possível recuperar o lançamento.|Não foi possível apagar. Tente de novo.|Apagar {0}, {1}|Não foi possível salvar. Tente de novo.|Remover|Gráfico removido|Preço de {0}|Remover gráfico: {0}|Você recebeu {0}|de {0} recebidos|Nenhuma receita registrada este mês|Nada registrado este mês|Gastos|Investido|Disponível|Quando registrar um gasto, você verá aqui para onde foi.|de {0}|completo|Ainda não há metas. Defina quanto quer investir por mês.|Hoje|Ontem|Sem lançamentos|Os lançamentos deste mês aparecerão aqui.|Destino|Categoria|Novo|Editar {0}|Novo investimento|{0}: adicionado|{0}: salvo|{0}: removido. Os lançamentos continuam.|Digite um nome.|Você já tem um investimento com esse nome.|Metas salvas|Digite um valor maior que zero.|Adicione um investimento primeiro.|Escolha uma data.|{0} de {1}: salvo|Seus dados ficam salvos só neste aparelho.|Não foi possível carregar os dados. Abra o app de novo.|Ano anterior|Próximo ano|Este mês",
+fr:"Mois précédent|Mois suivant|Choisir le mois|Disponible ce mois-ci|Dépassement de|Chargement…|Revenu|Dépense|Investir|Placement|Placements|Dépenses par catégorie|Objectifs de placement|Modifier|Dernières opérations|Tout voir|Annuler|Principal|Accueil|Historique|Ajouter|Nouvelle opération|Type|Montant en pesos|Date|Note (facultatif)|Enregistrer|Fermer|Total versé|Mes placements|Touchez-en un pour changer son nom, son objectif ou son graphique.|Ajouter un graphique|Ajout rapide|Nom|Objectif mensuel en pesos (facultatif)|Symbole du graphique (facultatif)|Bourse et symbole tels qu’affichés sur TradingView.|Afficher le graphique du prix|Retirer le placement|Objectifs mensuels|En pesos. Ils valent pour tous les mois. Laissez 0 pour aucun objectif.|Total par mois|Enregistrer les objectifs|Salaire|Extra|Autre|Logement|Nourriture|Transport|Factures|Loisirs|Actions|Opération supprimée|Impossible de rétablir l’opération.|Suppression impossible. Réessayez.|Supprimer {0}, {1}|Enregistrement impossible. Réessayez.|Retirer|Graphique retiré|Prix de {0}|Retirer le graphique : {0}|Vous avez reçu {0}|sur {0} reçus|Aucun revenu ce mois-ci|Aucune opération ce mois-ci|Dépensé|Investi|Disponible|Après une dépense, vous verrez ici où est passé l’argent.|sur {0}|atteint|Aucun objectif. Indiquez combien vous voulez investir chaque mois.|Aujourd’hui|Hier|Aucune opération|Les opérations de ce mois apparaîtront ici.|Destination|Catégorie|Nouveau|Modifier {0}|Nouveau placement|{0} : ajouté|{0} : enregistré|{0} : retiré. Ses opérations sont conservées.|Saisissez un nom.|Vous avez déjà un placement portant ce nom.|Objectifs enregistrés|Saisissez un montant supérieur à zéro.|Ajoutez d’abord un placement.|Choisissez une date.|{0} de {1} : enregistré|Vos données sont enregistrées uniquement sur cet appareil.|Impossible de charger vos données. Rouvrez l’application.|Année précédente|Année suivante|Ce mois-ci",
+de:"Voriger Monat|Nächster Monat|Monat wählen|Diesen Monat übrig|Überzogen um|Wird geladen…|Einnahme|Ausgabe|Anlegen|Anlage|Anlagen|Ausgaben nach Kategorie|Anlageziele|Ziele ändern|Letzte Einträge|Alle ansehen|Rückgängig|Hauptmenü|Start|Verlauf|Neu|Neuer Eintrag|Art|Betrag in Pesos|Datum|Notiz (optional)|Speichern|Schließen|Insgesamt eingezahlt|Meine Anlagen|Tippe auf eine Anlage, um Name, Ziel oder Chart zu ändern.|Chart hinzufügen|Schnell hinzufügen|Name|Monatsziel in Pesos (optional)|Chart-Symbol (optional)|Börse und Symbol wie auf TradingView.|Kurschart anzeigen|Anlage entfernen|Monatsziele|In Pesos. Sie gelten für jeden Monat. 0 bedeutet kein Ziel.|Summe pro Monat|Ziele speichern|Gehalt|Extra|Sonstiges|Wohnen|Essen|Verkehr|Nebenkosten|Freizeit|Aktien|Eintrag gelöscht|Eintrag konnte nicht wiederhergestellt werden.|Löschen fehlgeschlagen. Versuche es erneut.|{0} löschen, {1}|Speichern fehlgeschlagen. Versuche es erneut.|Entfernen|Chart entfernt|Kurs von {0}|Chart entfernen: {0}|Du hast {0} erhalten|von {0} erhalten|Diesen Monat noch keine Einnahmen|Diesen Monat noch keine Einträge|Ausgegeben|Angelegt|Übrig|Sobald du eine Ausgabe einträgst, siehst du hier, wofür.|von {0}|erreicht|Noch keine Ziele. Lege fest, wie viel du monatlich anlegen willst.|Heute|Gestern|Keine Einträge|Einträge dieses Monats erscheinen hier.|Wohin|Kategorie|Neu|{0} bearbeiten|Neue Anlage|{0} hinzugefügt|{0} gespeichert|{0} entfernt. Die Einträge bleiben erhalten.|Gib einen Namen ein.|Du hast bereits eine Anlage mit diesem Namen.|Ziele gespeichert|Gib einen Betrag über null ein.|Füge zuerst eine Anlage hinzu.|Wähle ein Datum.|{0} über {1} gespeichert|Deine Daten werden nur auf diesem Gerät gespeichert.|Daten konnten nicht geladen werden. Öffne die App erneut.|Voriges Jahr|Nächstes Jahr|Dieser Monat",
+it:"Mese precedente|Mese successivo|Scegli il mese|Disponibile questo mese|Hai sforato di|Caricamento…|Entrata|Spesa|Investi|Investimento|Investimenti|Spese per categoria|Obiettivi di investimento|Modifica|Ultimi movimenti|Vedi tutti|Annulla|Principale|Home|Cronologia|Aggiungi|Nuovo movimento|Tipo|Importo in pesos|Data|Nota (facoltativa)|Salva|Chiudi|Totale versato|I miei investimenti|Toccane uno per cambiare nome, obiettivo o grafico.|Aggiungi un grafico|Aggiunta rapida|Nome|Obiettivo mensile in pesos (facoltativo)|Simbolo del grafico (facoltativo)|Borsa e simbolo come appaiono su TradingView.|Mostra il grafico del prezzo|Rimuovi investimento|Obiettivi mensili|In pesos. Valgono per ogni mese. Lascia 0 per nessun obiettivo.|Totale al mese|Salva obiettivi|Stipendio|Extra|Altro|Casa|Cibo|Trasporti|Bollette|Svago|Azioni|Movimento eliminato|Impossibile ripristinare il movimento.|Impossibile eliminare. Riprova.|Elimina {0}, {1}|Impossibile salvare. Riprova.|Rimuovi|Grafico rimosso|Prezzo di {0}|Rimuovi grafico: {0}|Hai ricevuto {0}|di {0} ricevuti|Nessuna entrata questo mese|Nessun movimento questo mese|Speso|Investito|Disponibile|Quando aggiungi una spesa, qui vedrai dove è andata.|di {0}|raggiunto|Nessun obiettivo. Imposta quanto vuoi investire ogni mese.|Oggi|Ieri|Nessun movimento|I movimenti di questo mese appariranno qui.|Destinazione|Categoria|Nuovo|Modifica {0}|Nuovo investimento|{0}: aggiunto|{0}: salvato|{0}: rimosso. I movimenti restano.|Inserisci un nome.|Hai già un investimento con questo nome.|Obiettivi salvati|Inserisci un importo maggiore di zero.|Aggiungi prima un investimento.|Scegli una data.|{0} di {1}: salvato|I tuoi dati sono salvati solo su questo dispositivo.|Impossibile caricare i dati. Riapri l’app.|Anno precedente|Anno successivo|Questo mese",
+nl:"Vorige maand|Volgende maand|Maand kiezen|Over deze maand|Te veel uitgegeven|Laden…|Inkomst|Uitgave|Beleggen|Belegging|Beleggen|Uitgaven per categorie|Beleggingsdoelen|Doelen wijzigen|Laatste boekingen|Alles bekijken|Ongedaan maken|Hoofdmenu|Start|Overzicht|Nieuw|Nieuwe boeking|Soort|Bedrag in peso’s|Datum|Notitie (optioneel)|Opslaan|Sluiten|Totaal ingelegd|Mijn beleggingen|Tik op een belegging om naam, doel of grafiek te wijzigen.|Grafiek toevoegen|Snel toevoegen|Naam|Maanddoel in peso’s (optioneel)|Grafieksymbool (optioneel)|Beurs en symbool zoals op TradingView.|Koersgrafiek tonen|Belegging verwijderen|Maanddoelen|In peso’s. Ze gelden voor elke maand. Laat 0 staan voor geen doel.|Totaal per maand|Doelen opslaan|Salaris|Extra|Overig|Wonen|Eten|Vervoer|Vaste lasten|Vrije tijd|Aandelen|Boeking verwijderd|Boeking kon niet worden hersteld.|Verwijderen mislukt. Probeer het opnieuw.|{0} verwijderen, {1}|Opslaan mislukt. Probeer het opnieuw.|Verwijderen|Grafiek verwijderd|Koers van {0}|Grafiek verwijderen: {0}|Je ontving {0}|van {0} ontvangen|Nog geen inkomsten deze maand|Nog geen boekingen deze maand|Uitgegeven|Belegd|Over|Als je een uitgave toevoegt, zie je hier waar het naartoe ging.|van {0}|behaald|Nog geen doelen. Stel in hoeveel je elke maand wilt beleggen.|Vandaag|Gisteren|Geen boekingen|Boekingen van deze maand verschijnen hier.|Waarheen|Categorie|Nieuw|{0} bewerken|Nieuwe belegging|{0} toegevoegd|{0} opgeslagen|{0} verwijderd. De boekingen blijven staan.|Vul een naam in.|Je hebt al een belegging met die naam.|Doelen opgeslagen|Vul een bedrag boven nul in.|Voeg eerst een belegging toe.|Kies een datum.|{0} van {1} opgeslagen|Je gegevens staan alleen op dit apparaat.|Gegevens konden niet worden geladen. Open de app opnieuw.|Vorig jaar|Volgend jaar|Deze maand",
+pl:"Poprzedni miesiąc|Następny miesiąc|Wybierz miesiąc|Zostało w tym miesiącu|Przekroczono o|Wczytywanie…|Przychód|Wydatek|Inwestuj|Inwestycja|Inwestycje|Wydatki według kategorii|Cele inwestycyjne|Zmień cele|Ostatnie wpisy|Zobacz wszystkie|Cofnij|Główne|Start|Historia|Dodaj|Nowy wpis|Rodzaj|Kwota w peso|Data|Notatka (opcjonalnie)|Zapisz|Zamknij|Łącznie wpłacono|Moje inwestycje|Dotknij, aby zmienić nazwę, cel lub wykres.|Dodaj wykres|Szybkie dodawanie|Nazwa|Miesięczny cel w peso (opcjonalnie)|Symbol wykresu (opcjonalnie)|Giełda i symbol tak jak w TradingView.|Pokaż wykres ceny|Usuń inwestycję|Cele miesięczne|W peso. Obowiązują w każdym miesiącu. Zostaw 0, jeśli nie chcesz celu.|Razem na miesiąc|Zapisz cele|Pensja|Dodatkowe|Inne|Mieszkanie|Jedzenie|Transport|Rachunki|Rozrywka|Akcje|Wpis usunięty|Nie udało się przywrócić wpisu.|Nie udało się usunąć. Spróbuj ponownie.|Usuń: {0}, {1}|Nie udało się zapisać. Spróbuj ponownie.|Usuń|Wykres usunięty|Cena: {0}|Usuń wykres: {0}|Otrzymano {0}|z {0} otrzymanych|Brak przychodów w tym miesiącu|Brak wpisów w tym miesiącu|Wydano|Zainwestowano|Zostało|Gdy dodasz wydatek, zobaczysz tu, na co poszły pieniądze.|z {0}|osiągnięto|Brak celów. Ustal, ile chcesz inwestować co miesiąc.|Dzisiaj|Wczoraj|Brak wpisów|Tutaj pojawią się wpisy z tego miesiąca.|Dokąd|Kategoria|Nowa|Edytuj: {0}|Nowa inwestycja|{0}: dodano|{0}: zapisano|{0}: usunięto. Wpisy pozostają.|Podaj nazwę.|Masz już inwestycję o tej nazwie.|Cele zapisane|Podaj kwotę większą od zera.|Najpierw dodaj inwestycję.|Wybierz datę.|{0}, {1}: zapisano|Dane są zapisane tylko na tym urządzeniu.|Nie udało się wczytać danych. Otwórz aplikację ponownie.|Poprzedni rok|Następny rok|Ten miesiąc",
+tr:"Önceki ay|Sonraki ay|Ay seç|Bu ay kalan|Aşılan tutar|Yükleniyor…|Gelir|Gider|Yatırım yap|Yatırım|Yatırımlar|Kategoriye göre giderler|Yatırım hedefleri|Hedefleri düzenle|Son kayıtlar|Tümünü gör|Geri al|Ana menü|Ana sayfa|Geçmiş|Ekle|Yeni kayıt|Tür|Peso tutarı|Tarih|Not (isteğe bağlı)|Kaydet|Kapat|Toplam yatırılan|Yatırımlarım|Adını, hedefini veya grafiğini değiştirmek için birine dokun.|Grafik ekle|Hızlı ekle|Ad|Aylık peso hedefi (isteğe bağlı)|Grafik sembolü (isteğe bağlı)|TradingView’da göründüğü gibi borsa ve sembol.|Fiyat grafiğini göster|Yatırımı kaldır|Aylık hedefler|Peso cinsinden. Her ay için geçerlidir. Hedef istemiyorsan 0 bırak.|Aylık toplam|Hedefleri kaydet|Maaş|Ek gelir|Diğer|Konut|Yemek|Ulaşım|Faturalar|Eğlence|Hisseler|Kayıt silindi|Kayıt geri alınamadı.|Silinemedi. Tekrar dene.|Sil: {0}, {1}|Kaydedilemedi. Tekrar dene.|Kaldır|Grafik kaldırıldı|{0} fiyatı|Grafiği kaldır: {0}|Gelen: {0}|gelen: {0}|Bu ay henüz gelir yok|Bu ay henüz kayıt yok|Harcanan|Yatırılan|Kalan|Bir gider eklediğinde paranın nereye gittiğini burada görürsün.|/ {0}|tamam|Henüz hedef yok. Her ay ne kadar yatırmak istediğini belirle.|Bugün|Dün|Kayıt yok|Bu ayın kayıtları burada görünecek.|Nereye|Kategori|Yeni|Düzenle: {0}|Yeni yatırım|{0} eklendi|{0} kaydedildi|{0} kaldırıldı. Kayıtları duruyor.|Bir ad gir.|Bu adda bir yatırımın zaten var.|Hedefler kaydedildi|Sıfırdan büyük bir tutar gir.|Önce bir yatırım ekle.|Bir tarih seç.|{0} kaydedildi: {1}|Verilerin yalnızca bu cihazda saklanır.|Veriler yüklenemedi. Uygulamayı yeniden aç.|Önceki yıl|Sonraki yıl|Bu ay",
+id:"Bulan sebelumnya|Bulan berikutnya|Pilih bulan|Sisa bulan ini|Kelebihan|Memuat…|Pemasukan|Pengeluaran|Investasi|Investasi|Investasi|Pengeluaran per kategori|Target investasi|Ubah target|Catatan terbaru|Lihat semua|Urungkan|Utama|Beranda|Riwayat|Tambah|Catatan baru|Jenis|Jumlah dalam peso|Tanggal|Catatan (opsional)|Simpan|Tutup|Total disetor|Investasi saya|Ketuk salah satu untuk mengubah nama, target, atau grafik.|Tambah grafik|Tambah cepat|Nama|Target bulanan dalam peso (opsional)|Simbol grafik (opsional)|Bursa dan simbol seperti di TradingView.|Tampilkan grafik harga|Hapus investasi|Target bulanan|Dalam peso. Berlaku setiap bulan. Biarkan 0 jika tanpa target.|Total per bulan|Simpan target|Gaji|Tambahan|Lainnya|Tempat tinggal|Makanan|Transportasi|Tagihan|Hiburan|Saham|Catatan dihapus|Catatan tidak dapat dipulihkan.|Gagal menghapus. Coba lagi.|Hapus {0}, {1}|Gagal menyimpan. Coba lagi.|Hapus|Grafik dihapus|Harga {0}|Hapus grafik: {0}|Kamu menerima {0}|dari {0} yang diterima|Belum ada pemasukan bulan ini|Belum ada catatan bulan ini|Terpakai|Diinvestasikan|Sisa|Setelah menambah pengeluaran, kamu akan melihat rinciannya di sini.|dari {0}|tercapai|Belum ada target. Tentukan berapa yang ingin diinvestasikan tiap bulan.|Hari ini|Kemarin|Tidak ada catatan|Catatan bulan ini akan muncul di sini.|Tujuan|Kategori|Baru|Ubah {0}|Investasi baru|{0} ditambahkan|{0} disimpan|{0} dihapus. Catatannya tetap ada.|Masukkan nama.|Kamu sudah punya investasi dengan nama itu.|Target disimpan|Masukkan jumlah di atas nol.|Tambahkan investasi dulu.|Pilih tanggal.|{0} {1} disimpan|Datamu hanya tersimpan di perangkat ini.|Data tidak dapat dimuat. Buka lagi aplikasinya.|Tahun sebelumnya|Tahun berikutnya|Bulan ini",
+vi:"Tháng trước|Tháng sau|Chọn tháng|Còn lại tháng này|Chi vượt|Đang tải…|Thu nhập|Chi tiêu|Đầu tư|Đầu tư|Đầu tư|Chi tiêu theo danh mục|Mục tiêu đầu tư|Sửa mục tiêu|Giao dịch gần đây|Xem tất cả|Hoàn tác|Chính|Trang chủ|Lịch sử|Thêm|Giao dịch mới|Loại|Số tiền (peso)|Ngày|Ghi chú (tùy chọn)|Lưu|Đóng|Tổng đã góp|Khoản đầu tư của tôi|Chạm vào một khoản để đổi tên, mục tiêu hoặc biểu đồ.|Thêm biểu đồ|Thêm nhanh|Tên|Mục tiêu hằng tháng bằng peso (tùy chọn)|Mã biểu đồ (tùy chọn)|Sàn và mã như hiển thị trên TradingView.|Hiện biểu đồ giá|Xóa khoản đầu tư|Mục tiêu hằng tháng|Tính bằng peso. Áp dụng cho mọi tháng. Để 0 nếu không có mục tiêu.|Tổng mỗi tháng|Lưu mục tiêu|Lương|Thu nhập thêm|Khác|Nhà ở|Ăn uống|Đi lại|Hóa đơn|Giải trí|Cổ phiếu|Đã xóa giao dịch|Không thể khôi phục giao dịch.|Không thể xóa. Hãy thử lại.|Xóa {0}, {1}|Không thể lưu. Hãy thử lại.|Xóa|Đã xóa biểu đồ|Giá {0}|Xóa biểu đồ: {0}|Bạn đã nhận {0}|trên {0} đã nhận|Tháng này chưa có thu nhập|Tháng này chưa có giao dịch|Đã chi|Đã đầu tư|Còn lại|Khi thêm khoản chi, bạn sẽ thấy tiền đi đâu tại đây.|trên {0}|đã đạt|Chưa có mục tiêu. Đặt số tiền bạn muốn đầu tư mỗi tháng.|Hôm nay|Hôm qua|Không có giao dịch|Giao dịch của tháng này sẽ hiện ở đây.|Vào đâu|Danh mục|Mới|Sửa {0}|Khoản đầu tư mới|Đã thêm {0}|Đã lưu {0}|Đã xóa {0}. Các giao dịch vẫn được giữ.|Nhập tên.|Bạn đã có khoản đầu tư với tên này.|Đã lưu mục tiêu|Nhập số tiền lớn hơn 0.|Hãy thêm khoản đầu tư trước.|Chọn ngày.|Đã lưu {0} {1}|Dữ liệu chỉ được lưu trên thiết bị này.|Không thể tải dữ liệu. Hãy mở lại ứng dụng.|Năm trước|Năm sau|Tháng này",
+ru:"Предыдущий месяц|Следующий месяц|Выбрать месяц|Осталось в этом месяце|Перерасход|Загрузка…|Доход|Расход|Вложить|Инвестиция|Инвестиции|Расходы по категориям|Цели по инвестициям|Изменить|Последние записи|Показать все|Отменить|Главное меню|Главная|История|Добавить|Новая запись|Тип|Сумма в песо|Дата|Заметка (необязательно)|Сохранить|Закрыть|Всего вложено|Мои инвестиции|Нажмите, чтобы изменить название, цель или график.|Добавить график|Быстрое добавление|Название|Цель на месяц в песо (необязательно)|Тикер графика (необязательно)|Биржа и тикер, как на TradingView.|Показывать график цены|Удалить инвестицию|Цели на месяц|В песо. Действуют каждый месяц. Оставьте 0, если цель не нужна.|Всего в месяц|Сохранить цели|Зарплата|Подработка|Другое|Жильё|Еда|Транспорт|Счета|Досуг|Акции|Запись удалена|Не удалось восстановить запись.|Не удалось удалить. Попробуйте ещё раз.|Удалить: {0}, {1}|Не удалось сохранить. Попробуйте ещё раз.|Убрать|График убран|Цена: {0}|Убрать график: {0}|Получено {0}|из полученных {0}|В этом месяце ещё нет доходов|В этом месяце ещё нет записей|Потрачено|Вложено|Осталось|Когда вы добавите расход, здесь будет видно, куда ушли деньги.|из {0}|выполнено|Целей пока нет. Укажите, сколько хотите вкладывать каждый месяц.|Сегодня|Вчера|Нет записей|Здесь появятся записи за этот месяц.|Куда|Категория|Новая|Изменить: {0}|Новая инвестиция|{0}: добавлено|{0}: сохранено|{0}: удалено. Записи останутся.|Введите название.|Инвестиция с таким названием уже есть.|Цели сохранены|Введите сумму больше нуля.|Сначала добавьте инвестицию.|Выберите дату.|{0}, {1}: сохранено|Данные хранятся только на этом устройстве.|Не удалось загрузить данные. Откройте приложение снова.|Предыдущий год|Следующий год|Этот месяц",
+ko:"이전 달|다음 달|월 선택|이번 달 남은 돈|초과 지출|불러오는 중…|수입|지출|투자하기|투자|투자|카테고리별 지출|투자 목표|목표 수정|최근 내역|모두 보기|실행 취소|기본 메뉴|홈|내역|추가|새 내역|유형|금액(페소)|날짜|메모(선택)|저장|닫기|총 투자금|내 투자|항목을 누르면 이름, 목표, 차트를 바꿀 수 있어요.|차트 추가|빠른 추가|이름|월 목표 금액, 페소(선택)|차트 종목 코드(선택)|TradingView에 표시된 거래소와 종목 코드예요.|가격 차트 표시|투자 항목 삭제|월 목표|페소 기준이며 매달 적용돼요. 목표가 없으면 0으로 두세요.|월 합계|목표 저장|급여|부수입|기타|주거|식비|교통|공과금|여가|주식|내역을 삭제했어요|내역을 되돌리지 못했어요.|삭제하지 못했어요. 다시 시도해 주세요.|{0} 삭제, {1}|저장하지 못했어요. 다시 시도해 주세요.|삭제|차트를 삭제했어요|{0} 가격|차트 삭제: {0}|받은 돈 {0}|받은 돈 {0} 중|이번 달 수입이 아직 없어요|이번 달 내역이 아직 없어요|지출|투자|남은 돈|지출을 추가하면 어디에 썼는지 여기에 표시돼요.|/ {0}|달성|아직 목표가 없어요. 매달 투자할 금액을 정해 보세요.|오늘|어제|내역 없음|이 달의 내역이 여기에 표시돼요.|투자할 곳|카테고리|새로 만들기|{0} 수정|새 투자|{0} 추가됨|{0} 저장됨|{0} 삭제됨. 내역은 그대로 남아요.|이름을 입력하세요.|같은 이름의 투자가 이미 있어요.|목표를 저장했어요|0보다 큰 금액을 입력하세요.|먼저 투자 항목을 추가하세요.|날짜를 선택하세요.|{0} {1} 저장됨|데이터는 이 기기에만 저장돼요.|데이터를 불러오지 못했어요. 앱을 다시 열어 주세요.|이전 해|다음 해|이번 달",
+ja:"前の月|次の月|月を選択|今月の残り|使いすぎ|読み込み中…|収入|支出|投資する|投資|投資|カテゴリ別の支出|投資の目標|目標を編集|最近の記録|すべて見る|元に戻す|メイン|ホーム|履歴|追加|新しい記録|種類|金額（ペソ）|日付|メモ（任意）|保存|閉じる|投資総額|自分の投資|タップすると名前、目標、チャートを変更できます。|チャートを追加|クイック追加|名前|毎月の目標（ペソ、任意）|チャートの銘柄コード（任意）|TradingViewに表示される取引所と銘柄コード。|価格チャートを表示|投資を削除|毎月の目標|単位はペソで、毎月適用されます。目標なしは0のままにします。|月の合計|目標を保存|給与|副収入|その他|住居|食費|交通|公共料金|娯楽|株式|記録を削除しました|記録を元に戻せませんでした。|削除できませんでした。もう一度お試しください。|{0}を削除、{1}|保存できませんでした。もう一度お試しください。|削除|チャートを削除しました|{0}の価格|チャートを削除：{0}|受取額 {0}|受取額 {0} のうち|今月の収入はまだありません|今月の記録はまだありません|支出|投資|残り|支出を追加すると、使い道がここに表示されます。|/ {0}|達成|目標はまだありません。毎月の投資額を決めましょう。|今日|昨日|記録なし|この月の記録がここに表示されます。|投資先|カテゴリ|新規|{0}を編集|新しい投資|{0}を追加しました|{0}を保存しました|{0}を削除しました。記録は残ります。|名前を入力してください。|同じ名前の投資がすでにあります。|目標を保存しました|0より大きい金額を入力してください。|先に投資を追加してください。|日付を選択してください。|{0} {1} を保存しました|データはこの端末にのみ保存されます。|データを読み込めませんでした。アプリを開き直してください。|前の年|次の年|今月",
+zh:"上个月|下个月|选择月份|本月剩余|超支|加载中…|收入|支出|投资|投资|投资|按类别支出|投资目标|编辑目标|最近记录|查看全部|撤销|主菜单|首页|记录|添加|新记录|类型|金额（比索）|日期|备注（可选）|保存|关闭|累计投入|我的投资|点按一项即可更改名称、目标或图表。|添加图表|快速添加|名称|每月目标，比索（可选）|图表代码（可选）|TradingView 上显示的交易所和代码。|显示价格图表|移除投资|每月目标|以比索计，适用于每个月。不设目标请保留 0。|每月合计|保存目标|工资|额外收入|其他|住房|餐饮|交通|水电费|休闲|股票|记录已删除|无法恢复该记录。|无法删除，请重试。|删除{0}，{1}|无法保存，请重试。|移除|图表已移除|{0} 价格|移除图表：{0}|已收入 {0}|共收入 {0}|本月还没有收入|本月还没有记录|支出|投资|剩余|添加支出后，这里会显示钱花在哪里。|/ {0}|已完成|还没有目标。设置每月想投资多少。|今天|昨天|没有记录|本月的记录会显示在这里。|投向|类别|新建|编辑 {0}|新投资|已添加 {0}|已保存 {0}|已移除 {0}，相关记录会保留。|请输入名称。|已有同名的投资。|目标已保存|请输入大于零的金额。|请先添加一项投资。|请选择日期。|已保存{0} {1}|数据仅保存在此设备上。|无法加载数据，请重新打开应用。|上一年|下一年|本月",
+hi:"पिछला महीना|अगला महीना|महीना चुनें|इस महीने बचा|ज़्यादा खर्च|लोड हो रहा है…|आय|खर्च|निवेश करें|निवेश|निवेश|श्रेणी के अनुसार खर्च|निवेश लक्ष्य|लक्ष्य बदलें|हाल की प्रविष्टियाँ|सभी देखें|वापस लाएँ|मुख्य|होम|इतिहास|जोड़ें|नई प्रविष्टि|प्रकार|राशि (पेसो)|तारीख|नोट (वैकल्पिक)|सहेजें|बंद करें|कुल जमा|मेरे निवेश|नाम, लक्ष्य या चार्ट बदलने के लिए किसी एक पर टैप करें।|चार्ट जोड़ें|जल्दी जोड़ें|नाम|मासिक लक्ष्य, पेसो में (वैकल्पिक)|चार्ट का सिंबल (वैकल्पिक)|एक्सचेंज और सिंबल, जैसा TradingView पर दिखता है।|कीमत का चार्ट दिखाएँ|निवेश हटाएँ|मासिक लक्ष्य|पेसो में। हर महीने लागू होते हैं। लक्ष्य न हो तो 0 रहने दें।|हर महीने कुल|लक्ष्य सहेजें|वेतन|अतिरिक्त|अन्य|आवास|भोजन|यातायात|बिल|मनोरंजन|शेयर|प्रविष्टि हटाई गई|प्रविष्टि वापस नहीं लाई जा सकी।|हटाया नहीं जा सका। फिर कोशिश करें।|{0} हटाएँ, {1}|सहेजा नहीं जा सका। फिर कोशिश करें।|हटाएँ|चार्ट हटाया गया|{0} की कीमत|चार्ट हटाएँ: {0}|प्राप्त: {0}|प्राप्त {0} में से|इस महीने अभी कोई आय नहीं|इस महीने अभी कोई प्रविष्टि नहीं|खर्च|निवेश|बचा|खर्च जोड़ने पर यहाँ दिखेगा कि पैसा कहाँ गया।|/ {0}|पूरा|अभी कोई लक्ष्य नहीं। तय करें कि हर महीने कितना निवेश करना है।|आज|कल|कोई प्रविष्टि नहीं|इस महीने की प्रविष्टियाँ यहाँ दिखेंगी।|कहाँ|श्रेणी|नया|{0} बदलें|नया निवेश|{0} जोड़ा गया|{0} सहेजा गया|{0} हटाया गया। प्रविष्टियाँ बनी रहेंगी।|नाम लिखें।|इस नाम का निवेश पहले से है।|लक्ष्य सहेजे गए|शून्य से बड़ी राशि लिखें।|पहले कोई निवेश जोड़ें।|तारीख चुनें।|{0} {1} सहेजा गया|आपका डेटा सिर्फ़ इसी डिवाइस पर सहेजा जाता है।|डेटा लोड नहीं हो सका। ऐप फिर से खोलें।|पिछला साल|अगला साल|यह महीना",
+ar:"الشهر السابق|الشهر التالي|اختر الشهر|المتبقي هذا الشهر|تجاوزت بمقدار|جارٍ التحميل…|دخل|مصروف|استثمر|استثمار|الاستثمارات|المصروفات حسب الفئة|أهداف الاستثمار|تعديل الأهداف|آخر العمليات|عرض الكل|تراجع|الرئيسية|الرئيسية|السجل|إضافة|عملية جديدة|النوع|المبلغ بالبيزو|التاريخ|ملاحظة (اختياري)|حفظ|إغلاق|إجمالي المساهمات|استثماراتي|اضغط على أحدها لتغيير الاسم أو الهدف أو الرسم البياني.|إضافة رسم بياني|إضافة سريعة|الاسم|الهدف الشهري بالبيزو (اختياري)|رمز الرسم البياني (اختياري)|البورصة والرمز كما يظهران في TradingView.|إظهار الرسم البياني للسعر|إزالة الاستثمار|الأهداف الشهرية|بالبيزو. تنطبق على كل الأشهر. اترك 0 إذا لم يكن هناك هدف.|الإجمالي الشهري|حفظ الأهداف|راتب|إضافي|أخرى|السكن|الطعام|المواصلات|الفواتير|الترفيه|أسهم|تم حذف العملية|تعذرت استعادة العملية.|تعذر الحذف. حاول مرة أخرى.|حذف {0}، {1}|تعذر الحفظ. حاول مرة أخرى.|إزالة|تمت إزالة الرسم البياني|سعر {0}|إزالة الرسم البياني: {0}|استلمت {0}|من أصل {0}|لا يوجد دخل هذا الشهر بعد|لا توجد عمليات هذا الشهر بعد|المصروف|المستثمر|المتبقي|عند إضافة مصروف سترى هنا أين ذهب المال.|من {0}|مكتمل|لا توجد أهداف بعد. حدد كم تريد أن تستثمر كل شهر.|اليوم|أمس|لا توجد عمليات|ستظهر عمليات هذا الشهر هنا.|الوجهة|الفئة|جديد|تعديل {0}|استثمار جديد|تمت إضافة {0}|تم حفظ {0}|تمت إزالة {0}. ستبقى عملياته.|أدخل اسمًا.|لديك استثمار بهذا الاسم بالفعل.|تم حفظ الأهداف|أدخل مبلغًا أكبر من صفر.|أضف استثمارًا أولًا.|اختر تاريخًا.|تم حفظ {0} بمبلغ {1}|بياناتك محفوظة على هذا الجهاز فقط.|تعذر تحميل بياناتك. افتح التطبيق مرة أخرى.|السنة السابقة|السنة التالية|هذا الشهر"};
+const nav=navigator.language||"en",cod=nav.slice(0,2).toLowerCase().replace("in","id"),lang=TXT[cod]?cod:"en";
+const LOC=(lang===cod?nav:"en-US").split("-u-")[0]+"-u-ca-gregory-nu-latn",rtl=lang==="ar";
+const TV={pt:"br",vi:"vi_VN",ko:"kr",zh:"zh_CN",ar:"ar_AE",nl:"en",hi:"en"}[lang]||lang;
+const EN=TXT.en.split("|"),TR=TXT[lang].split("|"),DIC=new Map(EN.map((x,n)=>[x,TR[n]]));
+const T=(s,...v)=>(DIC.get(s)||s).replace(/\{(\d)\}/g,(_,n)=>rtl?"\u2066"+v[n]+"\u2069":v[n]);
+const mayus=s=>s[0].toUpperCase()+s.slice(1);
+document.documentElement.lang=lang;document.documentElement.dir=rtl?"rtl":"ltr";
+if(lang!=="en"){
+ const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+ while(w.nextNode()){const n=w.currentNode,x=n.data.trim();if(DIC.has(x)&&n.parentNode.nodeName!=="SCRIPT")n.data=T(x)}
+ document.querySelectorAll("[aria-label]").forEach(e=>e.setAttribute("aria-label",T(e.getAttribute("aria-label"))))}
+const CATS={ingreso:["Salario","Extra","Otro"],gasto:["Vivienda","Comida","Transporte","Servicios","Ocio","Otro"]};
+const ICO={Salario:"salario",Extra:"extra",Otro:"otro",Vivienda:"inicio",Comida:"comida",Transporte:"bus",Servicios:"rayo",Ocio:"ocio","ETF (VOO)":"sube","Cajita Nu":"caja",Bitcoin:"btc",Acciones:"acciones"};
+// Los nombres guardados no cambian: aquí solo se traduce lo que se ve
+const NOMBRE={Salario:"Salary",Extra:"Extra",Otro:"Other",Vivienda:"Housing",Comida:"Food",Transporte:"Transport",Servicios:"Utilities",Ocio:"Leisure","ETF (VOO)":"VOO",Acciones:"Stocks"};
+const BASE=[
+ {cat:"ETF (VOO)",name:"VOO",goal:300000,sym:"AMEX:VOO",chart:true},
+ {cat:"SXR8",name:"SXR8 (CSPX)",goal:0,sym:"XETR:SXR8",chart:true},
+ {cat:"VWCE",name:"VWCE (VWRA)",goal:0,sym:"XETR:VWCE",chart:true},
+ {cat:"Cajita Nu",name:"Cajita Nu",goal:175000,sym:"",chart:false},
+ {cat:"Bitcoin",name:"Bitcoin",goal:25000,sym:"BITSTAMP:BTCUSD",chart:true},
+ {cat:"Acciones",name:"Stocks",goal:0,sym:"",chart:false}];
+let invs=BASE,pestana="inicio";
+const nombre=(c,t)=>T((t==="inversion"&&invs.find(v=>v.cat===c)||{}).name||NOMBRE[c]||c);
 const fmt=n=>new Intl.NumberFormat("es-CO",{style:"currency",currency:"COP",maximumFractionDigits:0}).format(n);
-const hoy=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
-let items=[],col=null;
-$("fecha").value=hoy;$("mes").value=hoy.slice(0,7);
-const cats=()=>{$("cat").replaceChildren(...CATS[$("tipo").value].map(c=>new Option(c)))};cats();$("tipo").onchange=cats;
-function fila(texto,valor,id){
- const li=document.createElement("li"),a=document.createElement("span"),b=document.createElement("span");
- a.textContent=texto;b.textContent=valor;li.append(a,b);
- if(id){const x=document.createElement("button");x.textContent="Borrar";
-  x.onclick=async()=>{if(x.textContent==="Borrar"){x.textContent="¿Seguro?";return}
-   try{if(col)await col.doc(id).delete();else{items=items.filter(i=>i.id!==id);local();pinta()}}catch(e){$("estado").textContent="No se pudo borrar. Intenta otra vez."}};
-  li.append(x)}
+const hoy=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const suma=a=>a.reduce((n,i)=>n+i.valor,0);
+const fechaDe=s=>{const [a,m,d]=s.split("-").map(Number);return new Date(a,m-1,d||1)};
+let items=[],col=null,listo=false;
+$("mes").value=hoy().slice(0,7);
+
+function el(tag,clase,...hijos){const e=document.createElement(tag);if(clase)e.className=clase;e.append(...hijos);return e}
+function icono(id){const s=document.createElementNS("http://www.w3.org/2000/svg","svg"),u=document.createElementNS("http://www.w3.org/2000/svg","use");s.setAttribute("class","i");s.setAttribute("aria-hidden","true");u.setAttribute("href","#"+id);s.append(u);return s}
+function avisar(texto,deshacer){
+ const a=$("aviso"),b=a.querySelector("button");a.firstChild.textContent=texto;a.hidden=false;b.hidden=!deshacer;
+ b.onclick=()=>{a.hidden=true;deshacer()};
+ clearTimeout(avisar.t);avisar.t=setTimeout(()=>a.hidden=true,deshacer?6000:3000)}
+
+function local(){localStorage.setItem("cuentas",JSON.stringify(items))}
+async function poner({id,...d}){
+ if(col)return col.doc(id).set(d);
+ items.push({...d,id});try{local()}catch(e){items=items.filter(i=>i.id!==id);throw e}pinta()}
+async function quitar(i){
+ try{
+  if(col)await col.doc(i.id).delete();
+  else{const antes=items;items=items.filter(x=>x.id!==i.id);try{local()}catch(e){items=antes;throw e}pinta()}
+  avisar(T("Entry deleted"),()=>poner(i).catch(()=>avisar(T("Could not restore the entry."))))
+ }catch(e){avisar(T("Could not delete it. Try again."))}}
+
+// Lista de inversiones, metas y gráficas
+function leerInvs(a){if(a&&Array.isArray(a.invs))invs=a.invs.filter(v=>v&&v.cat&&v.name)}
+async function guardarInvs(nuevas){
+ const antes=invs;invs=nuevas;
+ // fecha y valor vacíos: una versión anterior de la app ignora este registro
+ try{if(col)await col.doc("ajustes").set({tipo:"ajustes",cat:"",nota:"",fecha:"",valor:0,invs});else localStorage.setItem("ajustes",JSON.stringify({invs}))}
+ catch(e){invs=antes;throw e}
+ pinta()}
+const cambiar=(cat,c)=>invs.map(v=>v.cat===cat?{...v,...c}:v);
+const falloG=()=>avisar(T("Could not save it. Try again."));
+function graficos(){
+ if(pestana!=="inver")return;
+ const con=invs.filter(v=>v.chart&&v.sym),caja=$("graf"),clave=v=>v.cat+"|"+v.sym;
+ [...caja.children].forEach(c=>{if(!con.some(v=>clave(v)===c.dataset.k))c.remove()});
+ con.forEach(v=>{
+  let c=[...caja.children].find(c=>c.dataset.k===clave(v));
+  if(!c){
+   const q=el("button","",T("Remove")),f=el("iframe");q.type="button";
+   q.onclick=()=>guardarInvs(cambiar(v.cat,{chart:false})).then(()=>avisar(T("Chart removed"),()=>guardarInvs(cambiar(v.cat,{chart:true})).catch(falloG)),falloG);
+   f.loading="lazy";f.src=`https://s.tradingview.com/widgetembed/?symbol=${encodeURIComponent(v.sym)}&interval=D&theme=light&locale=${TV}`;
+   c=el("div","card",el("div","cab",el("h2"),q),f);c.dataset.k=clave(v);caja.append(c)}
+  c.querySelector("h2").textContent=T(v.name);c.querySelector("iframe").title=T("Price of {0}",T(v.name));c.querySelector("button").setAttribute("aria-label",T("Remove chart: {0}",T(v.name)))})}
+
+function mov(i,borrar){
+ const v=el("span","val"+(i.tipo==="ingreso"?" mas":""),(i.tipo==="ingreso"?"+":"−")+fmt(i.valor));
+ const t=el("div","txt",el("b","",nombre(i.cat,i.tipo)));if(i.nota)t.append(el("span","",i.nota));
+ const li=el("li","mov",el("span","ico",icono(ICO[i.cat]||(i.tipo==="inversion"?"sube":"otro"))),t,v);
+ if(borrar){const x=el("button","borrar",icono("basura"));x.type="button";x.setAttribute("aria-label",T("Delete {0}, {1}",nombre(i.cat,i.tipo),fmt(i.valor)));x.onclick=()=>quitar(i);li.append(x)}
  return li}
+function dato(nombre,detalle,parte,clase){
+ const b=el("i",clase);b.style.width=Math.min(100,parte*100)+"%";
+ return el("div","dato",el("div","",el("span","",nombre),detalle),el("div","riel",b))}
+const vacio=t=>el("p","vacio",t);
+
 function pinta(){
  items.forEach(i=>{if(i.cat==="CDT o ahorro")i.cat="Cajita Nu"});
- graficas();
- plan();
- const m=items.filter(i=>i.fecha.startsWith($("mes").value)).sort((a,b)=>b.fecha.localeCompare(a.fecha));
- const s=t=>m.filter(i=>i.tipo===t).reduce((n,i)=>n+i.valor,0);
- const I=s("ingreso"),G=s("gasto"),V=s("inversion");
- $("saldo").textContent=fmt(I-G-V);$("saldo").style.color=I-G-V<0?"var(--red)":"var(--acc)";
- $("res").textContent=`Ingresos ${fmt(I)}, gastos ${fmt(G)}, invertido ${fmt(V)}`;
- $("lista").replaceChildren(...m.map(i=>fila(`${i.fecha.slice(8)} · ${i.cat}${i.nota?" · "+i.nota:""}`,(i.tipo==="ingreso"?"+":"−")+fmt(i.valor),i.id)));
- if(!m.length)$("lista").append(fila("Aún no hay movimientos este mes",""));
- const inv=items.filter(i=>i.tipo==="inversion"),suma=a=>a.reduce((n,i)=>n+i.valor,0);
- $("inv").replaceChildren(...CATS.inversion.map(c=>fila(c,fmt(suma(inv.filter(i=>i.cat===c))))),fila("Total aportado",fmt(suma(inv))))}
-function barras(id,datos){
- const max=Math.max(1,...datos.map(d=>d[1]));
- $(id).replaceChildren(...datos.map(([n,v,r])=>{const d=document.createElement("div"),b=document.createElement("i");d.className=r?"g r":"g";d.textContent=n+": "+fmt(v);b.style.width=(v/max*100)+"%";d.append(b);return d}))}
-function graficas(){
- const m=items.filter(i=>i.fecha.startsWith($("mes").value));
- const s=(a,k,v)=>a.filter(i=>i[k]===v).reduce((n,i)=>n+i.valor,0);
- barras("gmes",[["Ingresos",s(m,"tipo","ingreso")],["Gastos",s(m,"tipo","gasto"),1],["Invertido",s(m,"tipo","inversion")]]);
- barras("gcat",CATS.gasto.map(c=>[c,s(m.filter(i=>i.tipo==="gasto"),"cat",c),1]));
- barras("ginv",CATS.inversion.map(c=>[c,s(items.filter(i=>i.tipo==="inversion"),"cat",c)]))}
-function plan(){
- $("plan").replaceChildren(...[["ETF (VOO)",300000],["Cajita Nu",175000],["Bitcoin",25000]].map(([c,meta])=>{const v=items.filter(i=>i.tipo==="inversion"&&i.cat===c&&i.fecha.startsWith($("mes").value)).reduce((n,i)=>n+i.valor,0),d=document.createElement("div"),b=document.createElement("i");d.className="g";d.textContent=c+": "+fmt(v)+" de "+fmt(meta);b.style.width=Math.min(100,v/meta*100)+"%";d.append(b);return d}))}
-function local(){try{localStorage.setItem("cuentas",JSON.stringify(items))}catch(e){$("estado").textContent="Este navegador no permite guardar."}}
-$("mes").onchange=pinta;
+ const mes=$("mes").value;
+ $("mesTxt").textContent=mayus(fechaDe(mes).toLocaleDateString(LOC,{month:"long",year:"numeric"}));
+ if(!listo)return;
+ const m=items.filter(i=>i.fecha.startsWith(mes)).sort((a,b)=>b.fecha.localeCompare(a.fecha)||b.id.localeCompare(a.id));
+ const de=t=>m.filter(i=>i.tipo===t),I=suma(de("ingreso")),G=suma(de("gasto")),V=suma(de("inversion")),D=I-G-V;
+
+ $("saldoTxt").textContent=T(D<0?"Overspent by":"Left this month");
+ $("saldo").textContent=fmt(Math.abs(D));
+ $("saldo").className=(D<0?"mal":"")+(fmt(Math.abs(D)).length>13?" largo":"");
+ $("res").textContent=I?T(D<0?"You received {0}":"of {0} received",fmt(I)):T(m.length?"No income recorded this month yet":"Nothing recorded this month yet");
+ const partes=[["Spent",G,"gasto"],["Invested",V,"inv"],["Left",Math.max(0,D),"libre"]];
+ $("reparto").replaceChildren(...partes.filter(p=>p[1]).map(p=>{const i=el("i",p[2]);i.style.flex=p[1]+" 0 0";return i}));
+ $("clave").replaceChildren(...partes.filter((p,n)=>n<2||p[1]).map(p=>el("li","",el("i",p[2]),T(p[0]),el("b","",fmt(p[1])))));
+
+ const cats=CATS.gasto.map(c=>[c,suma(de("gasto").filter(i=>i.cat===c))]).filter(c=>c[1]).sort((a,b)=>b[1]-a[1]);
+ $("gcat").replaceChildren(...cats.map(([c,v])=>dato(nombre(c),el("span","",el("b","",fmt(v))),v/cats[0][1],"gasto")));
+ if(!cats.length)$("gcat").append(vacio(T("Once you add an expense, you will see here where it went.")));
+ const conMeta=invs.filter(v=>v.goal>0);
+ $("plan").replaceChildren(...conMeta.map(({cat,name,goal})=>{const v=suma(de("inversion").filter(i=>i.cat===cat));
+  return dato(T(name),v>=goal?el("span","",el("b","",fmt(v)),v>goal?" "+T("of {0}",fmt(goal)):" "+T("done")):el("span","",el("b","",fmt(v))," "+T("of {0}",fmt(goal))),v/goal,"inv")}));
+ if(!conMeta.length)$("plan").append(vacio(T("No goals yet. Set how much you want to invest each month.")));
+
+ $("cajaUltimos").hidden=!m.length;
+ $("ultimos").replaceChildren(el("ul","",...m.slice(0,3).map(i=>mov(i))));
+ const dias=[...new Set(m.map(i=>i.fecha))],h=hoy(),y=fechaDe(h);y.setDate(y.getDate()-1);
+ $("lista").replaceChildren(...dias.flatMap(d=>{const f=fechaDe(d);
+  const t=d===h?T("Today"):+f===+y?T("Yesterday"):mayus(f.toLocaleDateString(LOC,{weekday:"long",day:"numeric",month:"long"}));
+  return[el("h2","dia",t),el("ul","card movs",...m.filter(i=>i.fecha===d).map(i=>mov(i,true)))]}));
+ if(!m.length)$("lista").append(el("div","card",el("h2","",T("No entries")),vacio(T("Entries for this month will show up here."))));
+
+ const inv=items.filter(i=>i.tipo==="inversion"),total=suma(inv);
+ $("aportado").textContent=fmt(total);
+ const dest=[...new Set([...invs.map(v=>v.cat),...inv.map(i=>i.cat)])].map(c=>{const v=suma(inv.filter(i=>i.cat===c)),p=total?v/total*100:0;return{c,v,p,n:Math.floor(p)}});
+ // Reparte el redondeo para que los porcentajes sumen 100
+ if(total)[...dest].sort((a,b)=>b.p-b.n-a.p+a.n).slice(0,100-dest.reduce((n,d)=>n+d.n,0)).forEach(d=>d.n++);
+ $("ginv").replaceChildren(...dest.map(d=>{
+  const v=invs.find(v=>v.cat===d.c),x=dato(nombre(d.c,"inversion"),el("span","",el("b","",fmt(d.v)),d.v?` · ${d.n}%`:""),d.p/100,"inv");
+  if(!v)return x;
+  const b=el("button","dato",...x.childNodes);b.type="button";b.querySelector("div>span:last-child").append(icono("sig"));b.onclick=()=>abrirInv(v);return b}));
+ graficos()}
+
+function ir(t){
+ document.querySelectorAll("section").forEach(s=>s.hidden=s.id!=="t-"+t);
+ document.querySelectorAll("nav [data-t]").forEach(b=>b.dataset.t===t?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
+ $("barraMes").hidden=t==="inver";
+ pestana=t;graficos();
+ scrollTo(0,0)}
+document.querySelectorAll("nav [data-t]").forEach(b=>b.onclick=()=>ir(b.dataset.t));
+$("todos").onclick=()=>ir("movs");
+const mover=n=>{const d=fechaDe($("mes").value);d.setMonth(d.getMonth()+n);$("mes").value=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");pinta()};
+$("antes").onclick=()=>mover(-1);$("despues").onclick=()=>mover(1);
+
+// Selector de mes
+let anio=0;
+const elegirMes=m=>{$("mes").value=m;pinta();$("hojaMes").close();scrollTo(0,0)};
+function meses(){
+ $("anio").textContent=anio;
+ $("meses").replaceChildren(...Array.from({length:12},(_,n)=>{
+  const m=anio+"-"+String(n+1).padStart(2,"0"),b=el("button",m===hoy().slice(0,7)?"hoy":"",mayus(fechaDe(m).toLocaleDateString(LOC,{month:"short"})));
+  b.type="button";b.setAttribute("aria-label",fechaDe(m).toLocaleDateString(LOC,{month:"long",year:"numeric"}));b.setAttribute("aria-pressed",m===$("mes").value);b.onclick=()=>elegirMes(m);return b}))}
+$("mesBtn").onclick=()=>{anio=+$("mes").value.slice(0,4);meses();$("hojaMes").showModal()};
+$("anioAntes").onclick=()=>{anio--;meses()};$("anioDespues").onclick=()=>{anio++;meses()};
+$("esteMes").onclick=()=>elegirMes(hoy().slice(0,7));
+
+const tipo=()=>$("f").elements.tipo.value;
+function cats(sel){
+ const inv=tipo()==="inversion",ops=inv?invs.map(v=>v.cat):CATS[tipo()];
+ $("cat").replaceChildren(el("legend","campo",T(inv?"Where to":"Category")),...ops.map((c,n)=>{const r=el("input");r.type="radio";r.name="cat";r.value=c;r.checked=sel?c===sel:!n;return el("label","op",r,el("span","",icono(ICO[c]||"sube"),nombre(c,tipo())))}));
+ if(inv){const b=el("button","chip nueva",icono("mas"),T("New"));b.type="button";b.onclick=()=>abrirInv(null,cats);$("cat").append(b)}}
+function abrir(t){
+ $("f").reset();$("f").elements.tipo.value=t;cats();$("err").textContent="";
+ const h=hoy();$("fecha").value=h;
+ $("hoja").showModal();$("hoja").scrollTop=0;$("valor").focus()}
+$("abrir").onclick=()=>abrir("gasto");
+document.querySelectorAll(".acts button").forEach(b=>b.onclick=()=>abrir(b.dataset.k));
+document.querySelectorAll("[name=tipo]").forEach(r=>r.onchange=()=>cats());
+document.querySelectorAll("dialog").forEach(d=>{d.querySelector(".cerrar").onclick=()=>d.close();d.onclick=e=>{if(e.target===d)d.close()}});
+const num=i=>Number(i.value.replace(/\D/g,"")),pesos=n=>n?Number(n).toLocaleString("es-CO"):"";
+const miles=i=>{i.value=pesos(i.value.replace(/\D/g,"").slice(0,12))};
+$("valor").oninput=()=>{miles($("valor"));$("err").textContent=""};
+
+// Agregar o editar una inversión
+let editando=null,alGuardar=null;
+function abrirInv(v,luego){
+ editando=v;alGuardar=luego||null;$("fi").reset();$("errInv").textContent="";
+ $("hojaInvT").textContent=v?T("Edit {0}",T(v.name)):T("New investment");$("invQuitar").hidden=!v;
+ if(v){$("invNom").value=T(v.name);$("invMeta").value=pesos(v.goal);$("invSym").value=v.sym}
+ $("invGraf").checked=v?v.chart:true;
+ // Sugerencias: las que se quitaron y las que tienen la gráfica oculta
+ const faltan=v?[]:[...BASE.filter(b=>!invs.some(x=>x.cat===b.cat)),...(luego?[]:invs.filter(x=>x.sym&&!x.chart))];
+ $("sug").hidden=!faltan.length;
+ $("sug").querySelector("div").replaceChildren(...faltan.map(b=>{const c=el("button","chip",icono(ICO[b.cat]||"sube"),T(b.name));c.type="button";
+  c.onclick=()=>cerrarInv(invs.some(x=>x.cat===b.cat)?cambiar(b.cat,{chart:true}):[...invs,{...b,goal:0}],b.cat,T("{0} added",T(b.name)));return c}));
+ $("hojaInv").showModal();$("hojaInv").scrollTop=0}
+async function cerrarInv(nuevas,cat,texto,deshacer){
+ const luego=alGuardar;
+ try{await guardarInvs(nuevas)}catch(e){$("errInv").textContent=T("Could not save it. Try again.");return}
+ $("hojaInv").close();if(luego)luego(cat);avisar(texto,deshacer)}
+$("invMeta").oninput=()=>miles($("invMeta"));
+$("fi").onsubmit=e=>{e.preventDefault();
+ const name=$("invNom").value.trim(),goal=num($("invMeta")),sym=$("invSym").value.trim().toUpperCase().replace(/\s/g,""),n=name.toLowerCase();
+ if(!name){$("errInv").textContent=T("Enter a name.");$("invNom").focus();return}
+ if(invs.some(v=>v!==editando&&(T(v.name).toLowerCase()===n||!editando&&v.cat.toLowerCase()===n))){$("errInv").textContent=T("You already have an investment with that name.");$("invNom").focus();return}
+ const d={name:editando&&name===T(editando.name)?editando.name:name,goal,sym,chart:!!sym&&$("invGraf").checked};
+ cerrarInv(editando?cambiar(editando.cat,d):[...invs,{cat:name,...d}],editando?editando.cat:name,T("{0} saved",name))};
+$("invQuitar").onclick=()=>{const antes=invs,v=editando;
+ cerrarInv(invs.filter(x=>x!==v),v.cat,T("{0} removed. Its entries stay.",T(v.name)),()=>guardarInvs(antes).catch(falloG))};
+$("nuevaInv").onclick=$("nuevaGraf").onclick=()=>abrirInv(null);
+
+// Metas del mes
+const sumaMetas=()=>{$("metasT").textContent=fmt([...$("metasL").querySelectorAll("input")].reduce((n,i)=>n+num(i),0))};
+$("metas").onclick=()=>{
+ $("errM").textContent="";
+ $("metasL").replaceChildren(...invs.map(v=>{const i=el("input");i.inputMode="numeric";i.autocomplete="off";i.placeholder="0";i.value=pesos(v.goal);i.dataset.cat=v.cat;i.oninput=()=>{miles(i);sumaMetas()};return el("label","metaL",T(v.name),i)}));
+ sumaMetas();$("hojaMetas").showModal();$("hojaMetas").scrollTop=0};
+$("fm").onsubmit=async e=>{e.preventDefault();
+ const m={};$("metasL").querySelectorAll("input").forEach(i=>m[i.dataset.cat]=num(i));
+ try{await guardarInvs(invs.map(v=>({...v,goal:m[v.cat]??v.goal})));$("hojaMetas").close();avisar(T("Goals saved"))}catch(x){$("errM").textContent=T("Could not save it. Try again.")}};
 $("f").onsubmit=async e=>{e.preventDefault();
  const valor=Number($("valor").value.replace(/\D/g,""));
- if(!valor){$("estado").textContent="Escribe un valor mayor que cero.";return}
- const d={tipo:$("tipo").value,cat:$("cat").value,valor,nota:$("nota").value.trim(),fecha:$("fecha").value};
- const id="m"+Date.now();
+ if(!valor){$("err").textContent=T("Enter an amount above zero.");$("valor").focus();return}
+ if(!$("f").elements.cat?.value){$("err").textContent=T("Add an investment first.");return}
+ if(!$("fecha").value){$("err").textContent=T("Choose a date.");$("fecha").focus();return}
+ const d={tipo:tipo(),cat:$("f").elements.cat.value,valor,nota:$("nota").value.trim(),fecha:$("fecha").value,id:"m"+Date.now()};
  $("add").disabled=true;
- try{if(col)await col.doc(id).set(d);else{items.push({...d,id});local()}
-  $("mes").value=d.fecha.slice(0,7);$("valor").value=$("nota").value="";$("estado").textContent="Guardado.";pinta()}
- catch(x){$("estado").textContent="No se pudo guardar. Intenta otra vez."}
+ try{await poner(d);$("mes").value=d.fecha.slice(0,7);pinta();$("hoja").close();avisar(T("{0} of {1} saved",T({ingreso:"Income",gasto:"Expense",inversion:"Investment"}[d.tipo]),fmt(valor)))}
+ catch(x){$("err").textContent=T("Could not save it. Try again.")}
  $("add").disabled=false};
+
+function cargado(){listo=true;$("add").disabled=false;pinta()}
 function soloLocal(){
  try{items=JSON.parse(localStorage.getItem("cuentas"))||[]}catch(e){}
- $("estado").textContent="Los datos se guardan solo en este dispositivo.";$("add").disabled=false;pinta()}
+ try{leerInvs(JSON.parse(localStorage.getItem("ajustes")))}catch(e){}
+ $("donde").textContent=T("Your data is saved only on this device.");cargado()}
+const fallo=()=>{$("res").textContent=T("Could not load your data. Open the app again.")};
+pinta();
 (async()=>{
  if(!window.claude){soloLocal();return}
  const [db,user]=await Promise.all([claude.use("db"),claude.use("user")]);
  if(!db||!user){soloLocal();return}
  col=db.collection("data/users/"+await user.id());
- col.onSnapshot(q=>{items=q.docs.map(s=>({...s.data(),id:s.id}));$("add").disabled=false;if($("estado").textContent==="Cargando…")$("estado").textContent="";pinta()},()=>{$("estado").textContent="No se pudieron cargar los datos. Vuelve a abrir la app."});
-})().catch(()=>{$("estado").textContent="No se pudieron cargar los datos. Vuelve a abrir la app."});
-pinta();
-</script><script>document.querySelector(".acts").onclick=e=>{const k=e.target.dataset.k;if(!k)return;const s=document.getElementById("tipo");s.value=k;s.onchange();document.querySelector("nav [data-t=nuevo]").click()}</script></body></html>
+ col.onSnapshot(q=>{const todos=q.docs.map(s=>({...s.data(),id:s.id}));items=todos.filter(i=>i.id!=="ajustes");leerInvs(todos.find(i=>i.id==="ajustes"));cargado()},fallo);
+})().catch(fallo);
+</script></body></html>
