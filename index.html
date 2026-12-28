@@ -25,10 +25,23 @@ ul{list-style:none;padding:0;margin:0}
 li{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}
 li button{width:auto;padding:6px 10px;font-size:.85rem}
 main{padding-bottom:90px}nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}nav button{border:0;border-radius:0;padding:16px 2px;font-size:.75rem;color:var(--mut)}nav button.on{color:var(--acc);font-weight:700}
-</style></head><body><main><div class="top"><h1>Finances</h1><input type="month" id="mes" aria-label="Mes"></div><p id="estado" role="status">Cargando…</p><section id="t-inicio">
+#splash{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;background:radial-gradient(circle,#173d33,#07130f);color:#ffd966;font-size:1.7rem;animation:fuera .5s 1.8s forwards}
+@keyframes fuera{to{opacity:0;visibility:hidden}}
+#splash g path,#splash g ellipse{animation:cae .5s both}
+@keyframes cae{from{opacity:0}}
+#splash svg{animation:sube .9s ease-out both}@keyframes sube{from{transform:translateY(30px);opacity:0}}
+.hero{margin-top:16px;padding:22px;border-radius:20px;background:linear-gradient(135deg,#0b6e55,#083b30);border-bottom:4px solid #eab533}
+.hero p{color:#cde9df}#saldo{color:#fff!important;font-size:2rem}
+section>h2{margin-top:28px;border-left:4px solid #eab533;padding-left:10px}
+section>div:not(.hero):not(:empty),section>ul,form{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;box-shadow:0 4px 14px #0001}
+input,select,button{border-radius:12px}.g i{border-radius:8px}
+#add{background:linear-gradient(135deg,#ffd966,#d99e1c);color:#2b1d00}
+nav button{border-radius:0}nav button.on{box-shadow:inset 0 3px #eab533}
+iframe{border-radius:16px}
+</style></head><body><div id="splash" aria-hidden="true"><svg viewBox="0 0 160 190" width="170"><defs><linearGradient id="s"><stop stop-color="#8a5a0a"/><stop offset=".35" stop-color="#ffd966"/><stop offset=".6" stop-color="#b57d14"/><stop offset=".8" stop-color="#ffe9a0"/><stop offset="1" stop-color="#8a5a0a"/></linearGradient><linearGradient id="t" x2="1" y2="1"><stop stop-color="#fff3bd"/><stop offset=".5" stop-color="#eab533"/><stop offset="1" stop-color="#b88317"/></linearGradient></defs><g transform="translate(0 150)"><path d="M20 0v10c0 7 27 13 60 13s60-6 60-13V0z" fill="url(#s)"/><path d="M34 9v9M50 12v9M66 14v9M82 14v9M98 13v9M114 11v9M128 7v9" stroke="#8a5a0a" stroke-width="2" opacity=".5"/><ellipse cx="80" rx="60" ry="13" fill="url(#t)" stroke="#fff0b0"/></g><g transform="translate(5 135)"><path d="M20 0v10c0 7 27 13 60 13s60-6 60-13V0z" fill="url(#s)"/><path d="M34 9v9M50 12v9M66 14v9M82 14v9M98 13v9M114 11v9M128 7v9" stroke="#8a5a0a" stroke-width="2" opacity=".5"/><ellipse cx="80" rx="60" ry="13" fill="url(#t)" stroke="#fff0b0"/></g><g transform="translate(-3 120)"><path d="M20 0v10c0 7 27 13 60 13s60-6 60-13V0z" fill="url(#s)"/><path d="M34 9v9M50 12v9M66 14v9M82 14v9M98 13v9M114 11v9M128 7v9" stroke="#8a5a0a" stroke-width="2" opacity=".5"/><ellipse cx="80" rx="60" ry="13" fill="url(#t)" stroke="#fff0b0"/></g><g transform="translate(4 105)"><path d="M20 0v10c0 7 27 13 60 13s60-6 60-13V0z" fill="url(#s)"/><path d="M34 9v9M50 12v9M66 14v9M82 14v9M98 13v9M114 11v9M128 7v9" stroke="#8a5a0a" stroke-width="2" opacity=".5"/><ellipse cx="80" rx="60" ry="13" fill="url(#t)" stroke="#fff0b0"/></g><g transform="translate(-4 90)"><path d="M20 0v10c0 7 27 13 60 13s60-6 60-13V0z" fill="url(#s)"/><path d="M34 9v9M50 12v9M66 14v9M82 14v9M98 13v9M114 11v9M128 7v9" stroke="#8a5a0a" stroke-width="2" opacity=".5"/><ellipse cx="80" rx="60" ry="13" fill="url(#t)" stroke="#fff0b0"/></g><g transform="translate(2 75)"><path d="M20 0v10c0 7 27 13 60 13s60-6 60-13V0z" fill="url(#s)"/><path d="M34 9v9M50 12v9M66 14v9M82 14v9M98 13v9M114 11v9M128 7v9" stroke="#8a5a0a" stroke-width="2" opacity=".5"/><ellipse cx="80" rx="60" ry="13" fill="url(#t)" stroke="#fff0b0"/></g><g transform="translate(-2 60)"><path d="M20 0v10c0 7 27 13 60 13s60-6 60-13V0z" fill="url(#s)"/><path d="M34 9v9M50 12v9M66 14v9M82 14v9M98 13v9M114 11v9M128 7v9" stroke="#8a5a0a" stroke-width="2" opacity=".5"/><ellipse cx="80" rx="60" ry="13" fill="url(#t)" stroke="#fff0b0"/></g><g transform="translate(6 45)"><path d="M20 0v10c0 7 27 13 60 13s60-6 60-13V0z" fill="url(#s)"/><path d="M34 9v9M50 12v9M66 14v9M82 14v9M98 13v9M114 11v9M128 7v9" stroke="#8a5a0a" stroke-width="2" opacity=".5"/><ellipse cx="80" rx="60" ry="13" fill="url(#t)" stroke="#fff0b0"/></g></svg><b>Finances</b></div><main><div class="top"><h1>Finances</h1><input type="month" id="mes" aria-label="Mes"></div><p id="estado" role="status">Cargando…</p><section id="t-inicio">
 
-<p style="margin-top:20px">Disponible este mes</p><div id="saldo">$0</div>
-<p id="res"></p>
+<div class="hero"><p>Disponible este mes</p><div id="saldo">$0</div>
+<p id="res"></p></div>
 <h2>Plan del mes</h2><div id="plan"></div>
 <h2>Gráfica del mes</h2><div id="gmes"></div>
 <h2>Gastos por categoría</h2><div id="gcat"></div>
